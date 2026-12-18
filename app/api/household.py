@@ -12,7 +12,7 @@ from ..blueprints import notes as notes_web
 from ..blueprints import recipes as recipes_web
 from ..blueprints import shopping as shopping_web
 from ..models import Chore, ExpiryItem, Note, Recipe, RecurringChore, ShoppingItem, db
-from ..security import sanitize_html, sanitize_tags, sanitize_text
+from ..security import sanitize_html, sanitize_tags, sanitize_text, sanitize_url
 from ..undo import trash_label
 from .core import ApiError
 from .home import day_label, nothing_to_change
@@ -230,7 +230,7 @@ def recipes_list(ctx, args):
            required=('title',), success_status=201)
 def recipes_add(ctx, args):
     title = _text(args['title'], 'title')
-    link = sanitize_text(args.get('link') or '')
+    link = sanitize_url(args.get('link') or '')
     if not recipes_web.recipe_link_ok(link):
         raise ApiError(400, 'bad_request', _('Invalid link URL.'))
     ingredients = sanitize_html(args.get('ingredients', ''))
@@ -361,7 +361,7 @@ def recipes_edit(ctx, args):
     recipe = _get(Recipe, args['recipe_id'], _('That recipe was not found.'))
     _owned(ctx, recipe.creator, _('%(name)s cannot change this recipe.', name=ctx.user))
     title = _text(args['title'], 'title') if 'title' in args else recipe.title
-    link = sanitize_text(args['link']) if 'link' in args else (recipe.link or '')
+    link = sanitize_url(args['link']) if 'link' in args else (recipe.link or '')
     if not recipes_web.recipe_link_ok(link):
         raise ApiError(400, 'bad_request', _('Invalid link URL.'))
     ingredients = sanitize_html(args['ingredients']) if 'ingredients' in args else (recipe.ingredients or '')

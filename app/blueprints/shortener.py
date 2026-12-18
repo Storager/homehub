@@ -4,13 +4,13 @@ from ..models import db, ShortURL
 from ..utils import generate_short_code
 from ..blueprints import main_bp
 from ..admin import can_modify
-from ..security import sanitize_text, is_http_url
+from ..security import sanitize_text, sanitize_url, is_http_url
 
 
 @main_bp.route('/shorten', methods=['GET', 'POST'])
 def shorten():
     if request.method == 'POST':
-        original_url = sanitize_text(request.form['original_url'])
+        original_url = sanitize_url(request.form['original_url'])
         creator = sanitize_text(request.form['creator'])
         if not is_http_url(original_url):
             flash(_('Please enter a valid http(s) URL.'), 'error')

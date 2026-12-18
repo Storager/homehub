@@ -132,6 +132,16 @@ def test_recipes(home, agent):
     assert home.get('/recipes', agent).get_json()['recipes'][0]['title'] == 'Dal'
 
 
+def test_recipe_links_keep_query_separators(home, agent):
+    link = 'https://example.com/recipe?x=1&y=2'
+    resp = home.post('/recipes', agent, json={'title': 'Soup', 'link': link, 'ingredients': 'Water'})
+    assert resp.status_code == 201 and resp.get_json()['link'] == link
+    recipe_id = resp.get_json()['id']
+    link = 'https://example.com/recipe?x=3&y=4'
+    edited = home.patch(f'/recipes/{recipe_id}', agent, json={'link': link})
+    assert edited.status_code == 200 and edited.get_json()['link'] == link
+
+
 @pytest.mark.parametrize('body, message', [
     ({'title': 'X', 'link': 'javascript:alert(1)', 'ingredients': 'a'}, 'Invalid link URL'),
     ({'title': 'X', 'link': 'ftp://example.com', 'ingredients': 'a'}, 'Invalid link URL'),

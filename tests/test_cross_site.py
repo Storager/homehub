@@ -92,7 +92,7 @@ class FakeProcess:
         return self.returncode
 
 
-def run_media_download(app, client, monkeypatch, lines, returncode):
+def run_media_download(app, client, monkeypatch, lines, returncode, url='https://example.com/video'):
     """Submit a link and run the download worker in place, with yt-dlp replaced by canned output."""
     commands = []
 
@@ -111,7 +111,7 @@ def run_media_download(app, client, monkeypatch, lines, returncode):
     monkeypatch.setattr(media_pdfs, 'is_url_safe_for_fetch', lambda url: True)
     monkeypatch.setattr(media_pdfs, 'is_supported_site', lambda url: True)
     monkeypatch.setattr(media_pdfs.subprocess, 'Popen', fake_popen)
-    client.post('/media', data={'url': 'https://example.com/video', 'creator': 'Alice'})
+    client.post('/media', data={'url': url, 'creator': 'Alice'})
     assert len(commands) == 1
     with app.app_context():
         media = db.session.execute(db.select(Media)).scalar_one()
@@ -122,6 +122,12 @@ def test_media_downloader_skips_generic_extractor(app, client, monkeypatch):
     cmd, _status = run_media_download(app, client, monkeypatch, [], 1)
     assert cmd[cmd.index('--use-extractors') + 1] == 'default,-generic'
     assert cmd[-1] == 'https://example.com/video'
+
+
+def test_media_query_string_reaches_ytdlp_unchanged(app, client, monkeypatch):
+    url = 'https://www.dropbox.com/scl/fi/example/clip.mp4?rlkey=abc&st=def&dl=0'
+    cmd, _status = run_media_download(app, client, monkeypatch, [], 1, url=url)
+    assert cmd[-1] == url
 
 
 def test_unsupported_link_gets_its_own_status_and_message(app, client, monkeypatch):
@@ -160,4 +166,5 @@ def test_unsupported_link_is_refused_before_queuing(app, client, monkeypatch, ur
 
 def test_supported_site_is_recognised():
     assert media_pdfs.is_supported_site('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+    assert media_pdfs.is_supported_site('https://www.dropbox.com/scl/fi/example/clip.mp4?rlkey=abc&st=def&dl=0')
     assert not media_pdfs.is_supported_site('https://example.com/clip.mp4')
