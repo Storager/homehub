@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 12:11+0000\n"
+"POT-Creation-Date: 2026-12-18 18:39+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -1401,6 +1401,22 @@ msgid "Download queued. You can switch tabs; refresh to check status."
 msgstr "डाउनलोड कतार में लग गया है। आप दूसरे टैब पर जा सकते हैं; स्थिति देखने के लिए पेज रीफ़्रेश करें।"
 
 #: app/blueprints/media_pdfs.py
+msgid "Not allowed to rename download."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py static/js/pages/media.js
+msgid "Name cannot be empty."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
+msgid "Could not rename the file on disk."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
+msgid "Download renamed."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
 msgid "Download deleted."
 msgstr "डाउनलोड हटा दिया गया।"
 
@@ -1810,11 +1826,12 @@ msgstr "{name} को नया नाम दें। टोकन और उ�
 msgid "New name"
 msgstr "नया नाम"
 
-#: static/js/pages/api_access.js templates/api_access.html
+#: static/js/pages/api_access.js static/js/pages/media.js
+#: templates/api_access.html templates/media.html
 msgid "Rename"
 msgstr "नाम बदलें"
 
-#: static/js/pages/api_access.js
+#: static/js/pages/api_access.js static/js/pages/media.js
 #, python-brace-format
 msgid "The name can be at most {num} characters."
 msgstr "नाम ज़्यादा से ज़्यादा {num} अक्षरों का हो सकता है।"
@@ -2474,6 +2491,18 @@ msgid "No upcoming reminders."
 msgstr "कोई आने वाला रिमाइंडर नहीं है।"
 
 #: static/js/pages/media.js
+msgid "Rename download"
+msgstr ""
+
+#: static/js/pages/media.js
+msgid "Shown on this page and used for the file name."
+msgstr ""
+
+#: static/js/pages/media.js templates/api_access.html
+msgid "Name"
+msgstr "नाम"
+
+#: static/js/pages/media.js
 msgid "Downloading…"
 msgstr "डाउनलोड हो रहा है…"
 
@@ -2748,10 +2777,6 @@ msgstr "इसे गुप्त रखें: जिसके पास यह
 #: templates/api_access.html
 msgid "Create a token"
 msgstr "टोकन बनाएं"
-
-#: templates/api_access.html
-msgid "Name"
-msgstr "नाम"
 
 #: templates/api_access.html
 msgid "For example Home Assistant or Hermes"
@@ -4213,6 +4238,10 @@ msgid "Paste a media URL"
 msgstr "मीडिया का यूआरएल पेस्ट करें"
 
 #: templates/media.html
+msgid "Name (optional)"
+msgstr ""
+
+#: templates/media.html
 msgid "Format"
 msgstr "फ़ॉर्मैट"
 
@@ -4252,6 +4281,11 @@ msgstr "%(name)s को नए टैब में देखें"
 #: templates/media.html
 msgid "Not available"
 msgstr "उपलब्ध नहीं"
+
+#: templates/media.html
+#, python-format
+msgid "Rename %(item)s"
+msgstr ""
 
 #: templates/media.html
 msgid "Delete this download and its file?"

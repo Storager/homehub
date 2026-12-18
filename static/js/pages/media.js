@@ -1,16 +1,40 @@
 document.getElementById('creator').value = localStorage.getItem('username');
 document.querySelectorAll('input[name="user"]').forEach(i=> i.value = localStorage.getItem('username'));
-// Hide delete buttons for unauthorized users
+// Hide delete/rename controls for unauthorized users
 (function(){
     const adminName = window.HomeHubAdmin.names[0];
     const current = localStorage.getItem('username');
+    const allowed = creator => current === creator || current === adminName || current === 'Administrator' || current === 'admin';
     document.querySelectorAll('.delete-form').forEach(f => {
-        const creator = f.getAttribute('data-creator');
-        if (!(current === creator || current === adminName || current === 'Administrator' || current === 'admin')) {
-            f.style.display = 'none';
-        }
+        if (!allowed(f.getAttribute('data-creator'))) f.style.display = 'none';
+    });
+    document.querySelectorAll('.rename-btn').forEach(b => {
+        if (!allowed(b.getAttribute('data-creator'))) b.style.display = 'none';
     });
 })();
+// Rename a download from the page
+document.querySelectorAll('.rename-btn').forEach(btn => {
+    btn.addEventListener('click', async function(){
+        const form = btn.closest('li').querySelector('.rename-form');
+        const current = btn.getAttribute('data-name') || '';
+        const name = await promptDialog({
+            title: t('Rename download'),
+            message: t('Shown on this page and used for the file name.'),
+            label: t('Name'),
+            value: current,
+            confirmText: t('Rename'),
+            validate: function(value){
+                const v = (value || '').trim();
+                if (!v) return t('Name cannot be empty.');
+                if (v.length > 256) return t('The name can be at most {num} characters.', { num: 256 });
+                return '';
+            }
+        });
+        if (name === null) return;
+        form.querySelector('input[name="name"]').value = name.trim();
+        form.submit();
+    });
+});
 // Poll media progress
 (function(){
     function poll(item){

@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: HomeHub\n"
-"POT-Creation-Date: 2026-12-18 12:11+0000\n"
+"POT-Creation-Date: 2026-12-18 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1399,6 +1399,22 @@ msgid "Download queued. You can switch tabs; refresh to check status."
 msgstr ""
 
 #: app/blueprints/media_pdfs.py
+msgid "Not allowed to rename download."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py static/js/pages/media.js
+msgid "Name cannot be empty."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
+msgid "Could not rename the file on disk."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
+msgid "Download renamed."
+msgstr ""
+
+#: app/blueprints/media_pdfs.py
 msgid "Download deleted."
 msgstr ""
 
@@ -1808,11 +1824,12 @@ msgstr ""
 msgid "New name"
 msgstr ""
 
-#: static/js/pages/api_access.js templates/api_access.html
+#: static/js/pages/api_access.js static/js/pages/media.js
+#: templates/api_access.html templates/media.html
 msgid "Rename"
 msgstr ""
 
-#: static/js/pages/api_access.js
+#: static/js/pages/api_access.js static/js/pages/media.js
 #, python-brace-format
 msgid "The name can be at most {num} characters."
 msgstr ""
@@ -2472,6 +2489,18 @@ msgid "No upcoming reminders."
 msgstr ""
 
 #: static/js/pages/media.js
+msgid "Rename download"
+msgstr ""
+
+#: static/js/pages/media.js
+msgid "Shown on this page and used for the file name."
+msgstr ""
+
+#: static/js/pages/media.js templates/api_access.html
+msgid "Name"
+msgstr ""
+
+#: static/js/pages/media.js
 msgid "Downloading…"
 msgstr ""
 
@@ -2745,10 +2774,6 @@ msgstr ""
 
 #: templates/api_access.html
 msgid "Create a token"
-msgstr ""
-
-#: templates/api_access.html
-msgid "Name"
 msgstr ""
 
 #: templates/api_access.html
@@ -4211,6 +4236,10 @@ msgid "Paste a media URL"
 msgstr ""
 
 #: templates/media.html
+msgid "Name (optional)"
+msgstr ""
+
+#: templates/media.html
 msgid "Format"
 msgstr ""
 
@@ -4249,6 +4278,11 @@ msgstr ""
 
 #: templates/media.html
 msgid "Not available"
+msgstr ""
+
+#: templates/media.html
+#, python-format
+msgid "Rename %(item)s"
 msgstr ""
 
 #: templates/media.html

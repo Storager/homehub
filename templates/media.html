@@ -6,7 +6,8 @@
         <p class="page-subtitle">{{ _('Save a video or its audio from a link.') }}</p>
     </div>
     <form method="POST" class="card p-4 mb-4 grid gap-3 md:grid-cols-12 grid-cols-1 items-end">
-        <input type="url" name="url" aria-label="{{ _('Media URL') }}" class="w-full md:col-span-6" placeholder="{{ _('Paste a media URL') }}" required>
+        <input type="url" name="url" aria-label="{{ _('Media URL') }}" class="w-full md:col-span-4" placeholder="{{ _('Paste a media URL') }}" required>
+        <input type="text" name="name" maxlength="256" aria-label="{{ _('Name (optional)') }}" class="w-full md:col-span-2" placeholder="{{ _('Name (optional)') }}">
         <select name="format" aria-label="{{ _('Format') }}" class="md:col-span-2">
             <option value="mp4">{{ _('MP4 (video)') }}</option>
             <option value="mp3">{{ _('MP3 (audio)') }}</option>
@@ -22,9 +23,11 @@
     {% if not media_list %}<div class="card list-empty">{{ _('No downloads yet.') }}</div>{% endif %}
     <ul class="card list-card {{ '' if media_list else 'hidden' }}">
         {% for media in media_list %}
+        {% set custom_label = media.title if media.title and media.title != media.url else '' %}
         <li class="list-row flex-wrap" data-id="{{ media.id }}">
             <div class="flex-1 min-w-0">
-                <div class="font-medium truncate">{{ media.title }}</div>
+                <div class="font-medium truncate" title="{{ custom_label or media.url }}">{{ custom_label or media.url }}</div>
+                {% if custom_label %}<div class="text-xs text-gray-500 truncate" title="{{ media.url }}">{{ media.url }}</div>{% endif %}
                 <div class="meta mt-0.5">{{ _('By %(name)s at %(time)s', name=media.creator, time=media.download_time|localtime) }}</div>
             </div>
             <div class="flex items-center gap-1 flex-wrap">
@@ -44,9 +47,14 @@
                 {% else %}
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">{{ _('Not available') }}</span>
                 {% endif %}
+                <button type="button" class="btn btn-ghost btn-icon rename-btn" data-id="{{ media.id }}" data-name="{{ custom_label or media.url }}" data-creator="{{ media.creator }}" title="{{ _('Rename') }}" aria-label="{{ _('Rename %(item)s', item=custom_label or media.url) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                <form method="POST" action="/media/rename/{{ media.id }}" class="rename-form hidden" data-creator="{{ media.creator }}">
+                    <input type="hidden" name="user">
+                    <input type="hidden" name="name">
+                </form>
                 <form method="POST" action="/media/delete/{{ media.id }}" class="delete-form" data-creator="{{ media.creator }}" data-confirm="{{ _('Delete this download and its file?') }}">
                     <input type="hidden" name="user">
-                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text action-delete" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=media.title) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                    <button type="submit" class="btn btn-ghost btn-icon btn-danger-text action-delete" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=custom_label or media.url) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                 </form>
             </div>
         </li>

@@ -1,4 +1,5 @@
 from urllib.parse import urlparse
+from html import unescape
 import socket
 import ipaddress
 import bleach
@@ -75,6 +76,11 @@ def sanitize_html(value: str) -> str:
 def sanitize_text(value: str) -> str:
     """Plain-text sanitize: strip tags and trim whitespace."""
     return bleach.clean(value or "", strip=True).strip()
+
+
+def sanitize_plain_text(value: str) -> str:
+    """Strip all markup, decode entities and trim a plain text label."""
+    return unescape(bleach.clean(unescape(value or ""), tags=[], strip=True)).strip()
 
 
 def sanitize_url(value: str) -> str:
