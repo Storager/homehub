@@ -1,0 +1,8 @@
+---
+- name: Uninstall the native HomeHub deployment
+  hosts: homehub
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: homehub_uninstall

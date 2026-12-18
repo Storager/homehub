@@ -1,0 +1,23 @@
+---
+homehub_user: "{{ ansible_user | default('homehub') }}"
+homehub_group: "{{ homehub_user }}"
+homehub_user_home: ""
+homehub_home: "{{ homehub_user_home }}/homehub"
+homehub_state_dir: "{{ homehub_user_home }}/.local/state/homehub"
+homehub_service_name: homehub
+homehub_service_unit: "/etc/systemd/system/{{ homehub_service_name }}.service"
+homehub_nginx_site: homehub
+homehub_nginx_available: "/etc/nginx/sites-available/{{ homehub_nginx_site }}"
+homehub_nginx_enabled: "/etc/nginx/sites-enabled/{{ homehub_nginx_site }}"
+homehub_swapfile: /swapfile
+homehub_uninstall_stop_service: true
+homehub_uninstall_remove_service: true
+homehub_uninstall_remove_nginx: true
+homehub_uninstall_remove_app: false
+homehub_uninstall_remove_state: false
+homehub_uninstall_remove_user: false
+homehub_uninstall_remove_user_home: false
+homehub_uninstall_remove_group: false
+homehub_uninstall_remove_packages: false
+homehub_uninstall_packages: []
+homehub_uninstall_remove_swap: false

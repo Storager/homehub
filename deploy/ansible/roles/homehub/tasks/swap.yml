@@ -1,0 +1,80 @@
+---
+- name: Decide whether to manage swap
+  ansible.builtin.set_fact:
+    homehub_manage_swap: "{{ homehub_ensure_swap | bool and ansible_architecture == 'aarch64' }}"
+
+- name: Check for active swap
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: homehub_swap_active
+  changed_when: false
+  failed_when: false
+  when: homehub_manage_swap | bool
+
+- name: Record whether swap is inactive
+  ansible.builtin.set_fact:
+    homehub_swap_inactive: "{{ homehub_swap_active.stdout | trim | length == 0 }}"
+  when: homehub_manage_swap | bool
+
+- name: Check the swap file
+  ansible.builtin.stat:
+    path: "{{ homehub_swapfile }}"
+  register: homehub_swapfile_stat
+  when: homehub_manage_swap | bool
+
+- name: Check whether the swap file is formatted
+  ansible.builtin.command:
+    cmd: swaplabel "{{ homehub_swapfile }}"
+  register: homehub_swap_label
+  changed_when: false
+  failed_when: false
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swapfile_stat.exists
+
+- name: Allocate the swap file
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ homehub_swap_size_mb }}M {{ homehub_swapfile }}"
+  args:
+    creates: "{{ homehub_swapfile }}"
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swap_inactive | bool
+    - not homehub_swapfile_stat.exists
+
+- name: Set swap file permissions
+  ansible.builtin.file:
+    path: "{{ homehub_swapfile }}"
+    owner: root
+    group: root
+    mode: "0600"
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swap_inactive | bool
+
+- name: Format the swap file
+  ansible.builtin.command:
+    cmd: "mkswap {{ homehub_swapfile }}"
+  changed_when: true
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swap_inactive | bool
+    - not homehub_swapfile_stat.exists or homehub_swap_label.rc | default(1) != 0
+
+- name: Persist the swap file
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*{{ homehub_swapfile | regex_escape }}\s'
+    line: "{{ homehub_swapfile }} none swap sw 0 0"
+    create: true
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swapfile_stat.exists or homehub_swap_inactive | bool
+
+- name: Enable the swap file
+  ansible.builtin.command:
+    cmd: "swapon {{ homehub_swapfile }}"
+  changed_when: true
+  when:
+    - homehub_manage_swap | bool
+    - homehub_swap_inactive | bool

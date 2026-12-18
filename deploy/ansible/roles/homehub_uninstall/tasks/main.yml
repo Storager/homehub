@@ -1,0 +1,138 @@
+---
+- name: Look up the HomeHub service user
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ homehub_user }}"
+    fail_key: false
+
+- name: Use the service user's real home directory
+  ansible.builtin.set_fact:
+    homehub_user_home: "{{ ansible_facts.getent_passwd[homehub_user][4] }}"
+  when:
+    - homehub_user_home | length == 0
+    - homehub_user in ansible_facts.getent_passwd | default({})
+
+- name: Check the HomeHub systemd unit
+  ansible.builtin.stat:
+    path: "{{ homehub_service_unit }}"
+  register: homehub_uninstall_unit
+
+- name: Stop and disable HomeHub
+  ansible.builtin.systemd:
+    name: "{{ homehub_service_name }}"
+    state: stopped
+    enabled: false
+  when:
+    - homehub_uninstall_stop_service | bool
+    - homehub_uninstall_unit.stat.exists
+
+- name: Remove the HomeHub systemd unit
+  ansible.builtin.file:
+    path: "{{ homehub_service_unit }}"
+    state: absent
+  when:
+    - homehub_uninstall_remove_service | bool
+    - homehub_uninstall_unit.stat.exists
+  notify: Reload systemd
+
+- name: Remove the HomeHub Nginx site
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ homehub_nginx_enabled }}"
+    - "{{ homehub_nginx_available }}"
+  when: homehub_uninstall_remove_nginx | bool
+  notify: Reload Nginx
+
+- name: Check whether Nginx is installed
+  ansible.builtin.stat:
+    path: /lib/systemd/system/nginx.service
+  register: homehub_uninstall_nginx_unit
+
+- name: Remove the HomeHub checkout
+  ansible.builtin.file:
+    path: "{{ homehub_home }}"
+    state: absent
+  when:
+    - homehub_uninstall_remove_app | bool
+    - homehub_user_home | length > 0
+
+- name: Remove the HomeHub state directory
+  ansible.builtin.file:
+    path: "{{ homehub_state_dir }}"
+    state: absent
+  when:
+    - homehub_uninstall_remove_state | bool
+    - homehub_user_home | length > 0
+
+- name: Remove the HomeHub service user
+  ansible.builtin.user:
+    name: "{{ homehub_user }}"
+    state: absent
+    remove: "{{ homehub_uninstall_remove_user_home | bool }}"
+  when:
+    - homehub_uninstall_remove_user | bool
+    - homehub_user != ansible_user
+
+- name: Remove the HomeHub service group
+  ansible.builtin.group:
+    name: "{{ homehub_group }}"
+    state: absent
+  when:
+    - homehub_uninstall_remove_group | bool
+    - homehub_group != ansible_user
+
+- name: Remove optional HomeHub packages
+  ansible.builtin.apt:
+    name: "{{ homehub_uninstall_packages }}"
+    state: absent
+    purge: true
+    autoremove: true
+  when:
+    - homehub_uninstall_remove_packages | bool
+    - homehub_uninstall_packages | length > 0
+
+- name: Check the swap file
+  ansible.builtin.stat:
+    path: "{{ homehub_swapfile }}"
+  register: homehub_uninstall_swapfile
+
+- name: Check active swap devices
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: homehub_uninstall_swap_active
+  changed_when: false
+  failed_when: false
+  when:
+    - homehub_uninstall_remove_swap | bool
+    - homehub_uninstall_swapfile.stat.exists
+
+- name: Disable the swap file
+  ansible.builtin.command:
+    cmd: "swapoff {{ homehub_swapfile }}"
+  changed_when: true
+  when:
+    - homehub_uninstall_remove_swap | bool
+    - homehub_uninstall_swapfile.stat.exists
+    - homehub_swapfile in homehub_uninstall_swap_active.stdout_lines | default([])
+
+- name: Remove the swap file from fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*{{ homehub_swapfile | regex_escape }}\s'
+    state: absent
+  when:
+    - homehub_uninstall_remove_swap | bool
+    - homehub_uninstall_swapfile.stat.exists
+
+- name: Remove the swap file
+  ansible.builtin.file:
+    path: "{{ homehub_swapfile }}"
+    state: absent
+  when:
+    - homehub_uninstall_remove_swap | bool
+    - homehub_uninstall_swapfile.stat.exists
+
+- name: Apply service and Nginx changes
+  ansible.builtin.meta: flush_handlers

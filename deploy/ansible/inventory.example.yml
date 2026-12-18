@@ -25,7 +25,7 @@ all:
       vars:
         homehub_user: "{{ ansible_user }}"
         # Pin a tag for reproducible deploys; a branch follows new commits.
-        homehub_version: main
+        homehub_version: PI-branch
         homehub_server_name: "_"
         # homehub_language: ru
         # homehub_timezone: Europe/Berlin

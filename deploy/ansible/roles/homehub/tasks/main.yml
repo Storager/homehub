@@ -8,6 +8,9 @@
 - import_tasks: apt.yml
   tags: packages
 
+- import_tasks: swap.yml
+  tags: swap
+
 - import_tasks: app.yml
   tags: app
 

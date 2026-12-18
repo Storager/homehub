@@ -24,6 +24,7 @@
     dest: "{{ homehub_home }}"
     version: "{{ homehub_version }}"
     update: true
+    force: true
   become: true
   become_user: "{{ homehub_user }}"
   environment:

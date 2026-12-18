@@ -24,6 +24,9 @@ homehub_tailwind_bin: "{{ homehub_user_home }}/.local/bin/tailwindcss"
 homehub_state_dir: "{{ homehub_user_home }}/.local/state/homehub"
 homehub_proxy_host: "{{ '127.0.0.1' if homehub_bind in ['0.0.0.0', '::'] else homehub_bind }}"
 homehub_health_host: "{{ homehub_proxy_host }}"
+homehub_ensure_swap: true
+homehub_swapfile: /swapfile
+homehub_swap_size_mb: 1024
 
 # Internal: a real newline for text files assembled with Jinja.
 homehub_newline: "\n"
