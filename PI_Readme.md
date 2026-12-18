@@ -690,12 +690,10 @@ different ARM board may not.
 
 ## 15. Deploy with Ansible
 
-The manual steps above are the reference implementation. `deploy/ansible/` contains a
-builtin-only Ansible role that performs steps 2–10 on Debian 11, 12, or 13. It is idempotent
-and architecture-aware: the same playbook works on a 64-bit Raspberry Pi (`aarch64`) and a
-normal 64-bit server (`x86_64`), and it refuses a 32-bit `armv7l` target before making
-changes. It installs HomeHub natively with a virtualenv, gunicorn, and Nginx; Docker is not
-used.
+The current Ansible deployment guide, including every parameter (repository, CIFS,
+swap, uninstall) and troubleshooting, lives in
+[deploy/ansible/README.md](deploy/ansible/README.md). The notes below describe the
+manual Pi setup context and are kept for reference.
 
 ### Requirements
 

@@ -24,6 +24,8 @@ all:
 
       vars:
         homehub_user: "{{ ansible_user }}"
+        # Repository fetched on the target; it must be reachable from the target.
+        # homehub_repo: "https://github.com/Storager/homehub.git"
         # Pin a tag for reproducible deploys; a branch follows new commits.
         homehub_version: PI-branch
         homehub_server_name: "_"
