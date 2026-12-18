@@ -123,6 +123,11 @@ password: ""
 # Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
 max_upload_mb: 1024
 
+# Temporary folder for in-flight media download fragments. Use a RAM-backed
+# filesystem (tmpfs) so fragments do not churn a network share; the .part and
+# .ytdl files stay in media/. Empty disables.
+media_fragment_dir: /dev/shm/homehub-media
+
 # Colours for people in the expense charts: a colour name (teal, red) or hex.
 # Without one, each person gets a colour from the default palette by their place in
 # family_members, and the admin comes after the family. To pick one, write that person

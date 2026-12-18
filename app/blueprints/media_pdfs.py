@@ -1,10 +1,11 @@
-import os, re, secrets, shutil, subprocess
+import os, re, secrets, shutil, subprocess, sys, tempfile
 from flask_babel import gettext as _
 from threading import Thread
 from flask import render_template, request, redirect, url_for, send_from_directory, jsonify, current_app, flash
 from ..models import db, Media, PDF
 from ..blueprints import main_bp
 from ..clock import utcnow
+from ..config import media_fragment_dir
 from ..admin import can_modify
 from ..security import sanitize_text, sanitize_url, is_url_safe_for_fetch
 from werkzeug.utils import secure_filename
@@ -14,6 +15,7 @@ from ..storage import unique_name
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 MEDIA_FOLDER = os.path.join(BASE_DIR, 'media')
 PDF_FOLDER = os.path.join(BASE_DIR, 'pdfs')
+YTDLP_RUNNER = os.path.join(BASE_DIR, 'app', 'ytdlp_runner.py')
 # yt-dlp prints these when no supported-site extractor matches the link
 UNSUPPORTED_MARKERS = ('Unsupported URL', 'No suitable extractor')
 _site_extractors = []
@@ -50,7 +52,7 @@ def media():
         db.session.add(media_obj)
         db.session.commit()
         flash(_('Download queued. You can switch tabs; refresh to check status.'), 'info')
-        cmd = ["yt-dlp", "-o", output_tmpl]
+        cmd = [sys.executable, YTDLP_RUNNER, "-o", output_tmpl]
         # yt-dlp's generic extractor downloads any URL and follows redirects past the address
         # check above, e.g. a short link pointing at the home network, so only supported sites are used
         cmd += ["--use-extractors", "default,-generic"]
@@ -66,12 +68,29 @@ def media():
         cmd += [url]
 
         app_obj = current_app._get_current_object()
+        fragment_root = media_fragment_dir(current_app.config.get('HOMEHUB_CONFIG') or {})
 
-        def worker(app, mid: int, base_prefix: str, command: list):
+        def worker(app, mid: int, base_prefix: str, command: list, fragment_root: str):
             with app.app_context():
                 m = db.session.get(Media, mid)
+                fragment_dir = None
                 try:
-                    proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+                    if fragment_root:
+                        try:
+                            os.makedirs(fragment_root, exist_ok=True)
+                            fragment_dir = tempfile.mkdtemp(prefix=base_prefix + '-', dir=fragment_root)
+                        except OSError:
+                            app.logger.warning(
+                                'Could not create media fragment directory %s; using the media folder',
+                                fragment_root)
+                            fragment_dir = None
+                    env = os.environ.copy()
+                    if fragment_dir:
+                        env['HOMEHUB_YTDLP_FRAGMENT_DIR'] = fragment_dir
+                    else:
+                        env.pop('HOMEHUB_YTDLP_FRAGMENT_DIR', None)
+                    proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                            text=True, bufsize=1, env=env)
                     last_percent = -1
                     unsupported = False
                     for line in proc.stdout:
@@ -106,10 +125,12 @@ def media():
                 except Exception:
                     m.status = 'error'
                 finally:
+                    if fragment_dir:
+                        shutil.rmtree(fragment_dir, ignore_errors=True)
                     m.progress = None
                     db.session.commit()
 
-        Thread(target=worker, args=(app_obj, media_obj.id, base, cmd), daemon=True).start()
+        Thread(target=worker, args=(app_obj, media_obj.id, base, cmd, fragment_root), daemon=True).start()
         return redirect(url_for('main.media'))
     media_list = Media.query.order_by(Media.download_time.desc()).all()
     config = current_app.config['HOMEHUB_CONFIG']

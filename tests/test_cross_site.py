@@ -1,4 +1,6 @@
 """Changes sent by other websites are refused, media downloads stay on supported sites, and old unsafe recipe links are hidden."""
+import os
+
 import pytest
 
 from app import create_app, db
@@ -128,6 +130,73 @@ def test_media_query_string_reaches_ytdlp_unchanged(app, client, monkeypatch):
     url = 'https://www.dropbox.com/scl/fi/example/clip.mp4?rlkey=abc&st=def&dl=0'
     cmd, _status = run_media_download(app, client, monkeypatch, [], 1, url=url)
     assert cmd[-1] == url
+
+
+def test_fragment_patch_redirects_only_fragment_downloads(monkeypatch, tmp_path):
+    from app import ytdlp_runner
+    from yt_dlp.downloader.fragment import FragmentFD
+
+    seen = []
+
+    def fake_download(self, ctx, *args, **kwargs):
+        seen.append(ctx['tmpfilename'])
+        return True
+
+    monkeypatch.setattr(FragmentFD, '_download_fragment', fake_download)
+    monkeypatch.setenv('HOMEHUB_YTDLP_FRAGMENT_DIR', str(tmp_path))
+    ytdlp_runner.install_fragment_patch()
+    ctx = {'tmpfilename': '/share/media_1.f1080p.mp4.part'}
+    assert FragmentFD._download_fragment(None, ctx, 'fragment', {}) is True
+    assert seen == [str(tmp_path / 'media_1.f1080p.mp4.part')]
+    assert ctx['tmpfilename'] == '/share/media_1.f1080p.mp4.part'
+
+
+@pytest.mark.parametrize('root', ['', 'missing'])
+def test_fragment_patch_falls_back_when_ram_dir_is_unavailable(monkeypatch, tmp_path, root):
+    from app import ytdlp_runner
+    from yt_dlp.downloader.fragment import FragmentFD
+
+    seen = []
+
+    def fake_download(self, ctx, *args, **kwargs):
+        seen.append(ctx['tmpfilename'])
+        return True
+
+    monkeypatch.setattr(FragmentFD, '_download_fragment', fake_download)
+    monkeypatch.setenv('HOMEHUB_YTDLP_FRAGMENT_DIR', str(tmp_path / root) if root else '')
+    ytdlp_runner.install_fragment_patch()
+    ctx = {'tmpfilename': '/share/media_1.mp4.part'}
+    assert FragmentFD._download_fragment(None, ctx, 'fragment', {}) is True
+    assert seen == ['/share/media_1.mp4.part']
+    assert ctx['tmpfilename'] == '/share/media_1.mp4.part'
+
+
+def test_media_worker_uses_and_cleans_ram_fragment_dir(app, client, monkeypatch, tmp_path):
+    root = tmp_path / 'ram'
+    monkeypatch.setattr(media_pdfs, 'media_fragment_dir', lambda config: str(root))
+    captured = {}
+
+    class InlineThread:
+        def __init__(self, target, args, daemon):
+            self.target, self.args = target, args
+
+        def start(self):
+            self.target(*self.args)
+
+    def fake_popen(command, **kwargs):
+        captured['env'] = kwargs['env']
+        captured['command'] = command
+        return FakeProcess([], 0)
+
+    monkeypatch.setattr(media_pdfs, 'Thread', InlineThread)
+    monkeypatch.setattr(media_pdfs, 'is_url_safe_for_fetch', lambda url: True)
+    monkeypatch.setattr(media_pdfs, 'is_supported_site', lambda url: True)
+    monkeypatch.setattr(media_pdfs.subprocess, 'Popen', fake_popen)
+    client.post('/media', data={'url': 'https://example.com/video', 'creator': 'Alice'})
+    fragment_dir = captured['env']['HOMEHUB_YTDLP_FRAGMENT_DIR']
+    assert os.path.dirname(fragment_dir) == str(root)
+    assert not os.path.exists(fragment_dir)
+    assert captured['command'][1] == media_pdfs.YTDLP_RUNNER
 
 
 def test_unsupported_link_gets_its_own_status_and_message(app, client, monkeypatch):

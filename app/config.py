@@ -52,6 +52,7 @@ def load_config():
 
 
 DEFAULT_MAX_UPLOAD_MB = 1024
+DEFAULT_MEDIA_FRAGMENT_DIR = '/dev/shm/homehub-media'
 
 
 def upload_limit_bytes(config):
@@ -61,6 +62,11 @@ def upload_limit_bytes(config):
     except (TypeError, ValueError):
         mb = DEFAULT_MAX_UPLOAD_MB
     return int(mb * 1024 * 1024) if mb > 0 else None
+
+
+def media_fragment_dir(config):
+    """Directory for in-flight media fragments; empty disables the temporary RAM path."""
+    return str(config.get('media_fragment_dir', DEFAULT_MEDIA_FRAGMENT_DIR) or '').strip()
 
 
 # Theme values that shipped as defaults before the refreshed look. A config.yml that still

@@ -35,6 +35,7 @@ def isolated_storage(tmp_path, monkeypatch):
         folder = tmp_path / name.lower()
         folder.mkdir()
         monkeypatch.setattr(module, name, str(folder))
+    monkeypatch.setattr(media_pdfs, 'media_fragment_dir', lambda cfg: str(tmp_path / 'media-fragments'))
 
 
 @pytest.fixture(autouse=True)

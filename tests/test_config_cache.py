@@ -39,6 +39,12 @@ def test_upload_limit_bytes():
     assert config_module.upload_limit_bytes({'max_upload_mb': 'junk'}) == 1024 * 1024 * 1024
 
 
+def test_media_fragment_dir():
+    assert config_module.media_fragment_dir({}) == '/dev/shm/homehub-media'
+    assert config_module.media_fragment_dir({'media_fragment_dir': '  '}) == ''
+    assert config_module.media_fragment_dir({'media_fragment_dir': '/run/media-frags'}) == '/run/media-frags'
+
+
 @pytest.fixture()
 def client():
     app = create_app({
