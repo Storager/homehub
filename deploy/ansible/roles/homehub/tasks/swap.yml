@@ -30,7 +30,7 @@
   failed_when: false
   when:
     - homehub_manage_swap | bool
-    - homehub_swapfile_stat.exists
+    - (homehub_swapfile_stat | default({})).get('exists', false)
 
 - name: Allocate the swap file
   ansible.builtin.command:
@@ -39,8 +39,8 @@
     creates: "{{ homehub_swapfile }}"
   when:
     - homehub_manage_swap | bool
-    - homehub_swap_inactive | bool
-    - not homehub_swapfile_stat.exists
+    - homehub_swap_inactive | default(false) | bool
+    - not (homehub_swapfile_stat | default({})).get('exists', false)
 
 - name: Set swap file permissions
   ansible.builtin.file:
@@ -50,7 +50,7 @@
     mode: "0600"
   when:
     - homehub_manage_swap | bool
-    - homehub_swap_inactive | bool
+    - homehub_swap_inactive | default(false) | bool
 
 - name: Format the swap file
   ansible.builtin.command:
@@ -58,8 +58,8 @@
   changed_when: true
   when:
     - homehub_manage_swap | bool
-    - homehub_swap_inactive | bool
-    - not homehub_swapfile_stat.exists or homehub_swap_label.rc | default(1) != 0
+    - homehub_swap_inactive | default(false) | bool
+    - not (homehub_swapfile_stat | default({})).get('exists', false) or ((homehub_swap_label | default({})).get('rc', 1) != 0)
 
 - name: Persist the swap file
   ansible.builtin.lineinfile:
@@ -69,7 +69,7 @@
     create: true
   when:
     - homehub_manage_swap | bool
-    - homehub_swapfile_stat.exists or homehub_swap_inactive | bool
+    - (homehub_swapfile_stat | default({})).get('exists', false) or (homehub_swap_inactive | default(false) | bool)
 
 - name: Enable the swap file
   ansible.builtin.command:
@@ -77,4 +77,4 @@
   changed_when: true
   when:
     - homehub_manage_swap | bool
-    - homehub_swap_inactive | bool
+    - homehub_swap_inactive | default(false) | bool

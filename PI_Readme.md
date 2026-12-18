@@ -89,12 +89,13 @@ three lines and run `sudo apt-get update` again to use the archive alone.
 
 ```bash
 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y \
-  ca-certificates curl git tzdata ffmpeg ghostscript
+  acl ca-certificates curl git tzdata ffmpeg ghostscript
 ```
 
 `ffmpeg` and `ghostscript` are only needed for the Media Downloader and PDF Compressor.
-You can leave them out if you will not use those features, but the guide assumes the full
-set.
+`acl` is needed when Ansible uses `become` to switch to a different unprivileged service
+user. You can leave `ffmpeg` and `ghostscript` out if you will not use those features, but
+the guide assumes the full set.
 
 Set the timezone so due dates, reminders, and recurring items use the correct "today":
 
@@ -841,7 +842,7 @@ ansible-playbook -i inventory.yml site.yml --tags verify     # /healthz checks
    third-party repositories such as `archive.raspberrypi.org` are preserved. It also writes
    `/etc/apt/apt.conf.d/99homehub-archive` with `Acquire::Check-Valid-Until "false";` and
    refreshes the apt cache.
-3. Installs `ca-certificates`, `curl`, `git`, `tzdata`, `ffmpeg`, `ghostscript`, and
+3. Installs `acl`, `ca-certificates`, `curl`, `git`, `tzdata`, `ffmpeg`, `ghostscript`, and
    `nginx`.
 4. On `aarch64`, adds a 1 GB `/swapfile` when no swap is active and records it in
    `/etc/fstab`. `x86_64` targets are left alone.

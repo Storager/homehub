@@ -42,6 +42,7 @@ homehub_newline: "\n"
 homehub_fix_debian11_apt: "{{ ansible_distribution_major_version | int == 11 }}"
 homehub_install_build_tools: false
 homehub_packages:
+  - acl
   - ca-certificates
   - curl
   - git
