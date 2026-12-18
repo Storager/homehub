@@ -964,7 +964,9 @@ conversion steps, but not Pi 3 speed.
 The Ansible playbook was verified on a fresh **Debian 11.11 amd64** server and on an
 existing Debian 11.11 amd64 deployment. The fresh host was provisioned from scratch by the
 playbook; the existing host was updated in place. A second run on the fresh host changed
-nothing.
+nothing. The optional CIFS media mount was verified on that server with a guest SMB1 share
+(`vers=1.0`): the playbook mounted it at `~/homehub/media`, the app downloaded and merged a
+Rutube video directly to the share, and a second CIFS-enabled run changed nothing.
 
 | Check | Result |
 | --- | --- |
@@ -987,6 +989,8 @@ nothing.
 | Ansible second apply after the update (idempotency) | 49 ok, 0 changed, 0 failed |
 | Ansible apt sources: `mirror.yandex.ru` first, `archive.debian.org` fallback | `apt-get update` pass |
 | Ansible deployment, `/healthz` through Nginx | `200 {"ok":true}` |
+| Optional CIFS media mount (guest, `vers=1.0`, Rutube MP4) | pass, file written and merged on CIFS |
+| CIFS-enabled playbook second apply (idempotency) | 67 ok, 0 changed, 0 failed |
 | Actual Pi 3 hardware/performance | not tested |
 
 The Nginx configuration was tested with nginx 1.18, the same series Debian 11 packages,
