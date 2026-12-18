@@ -3,6 +3,7 @@ data/app.db
 data/app.db-wal
 data/app.db-shm
 data/secret_key
+data/backups/
 database.db
 
 # User-uploaded files
@@ -22,6 +23,9 @@ htmlcov/
 # Environment variables
 .env
 config.yml
+
+# Local Docker settings, such as building the image from this checkout (see AGENTS.md)
+compose.override.yml
 
 # Node.js dependencies and build artifacts
 node_modules/

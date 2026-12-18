@@ -1,14 +1,19 @@
-from flask import render_template, request, redirect, url_for, flash, jsonify, current_app
+from flask import render_template, request, redirect, url_for, flash, jsonify, current_app, Response
 from datetime import datetime, date, timedelta
+from decimal import Decimal
 import calendar as _calendar
+import csv
+import io
 import json
 import math
-from ..models import db, RecurringExpense, ExpenseEntry, parse_split
+from ..models import db, RecurringExpense, ExpenseEntry, ExpenseBudget, UndoStash, parse_split
 from ..security import sanitize_text
 from ..blueprints import main_bp
 from ..admin import is_admin, can_modify
 from ..recurrence import serialized
-from ..undo import offer_undo, restore_row, restorer, row_to_dict, same_record, stamp
+from ..undo import (RestoreConflict, delete_exactly, may_restore, offer_batch_undo, offer_undo, restore_row, restore_stash, restorer,
+                    row_to_dict, valid_ids,
+                    same_record, stamp, stash_undo, trash_info, trash_row)
 import bleach
 from flask_babel import gettext as _, ngettext
 
@@ -98,6 +103,7 @@ def _entry_from_rule(r: RecurringExpense, d: date) -> ExpenseEntry:
         quantity=qty,
         amount=(r.unit_price or 0.0) * qty,
         payer=r.creator,
+        created_by=r.creator,
         recurring_id=r.id,
         split_with=getattr(r, 'split_with', None),
     )
@@ -123,6 +129,118 @@ def _reapply_skips(rule_id: int, dates: set) -> None:
     db.session.commit()
 
 
+def entry_owner(e: ExpenseEntry) -> str:
+    """Who may change an entry besides the admin: whoever entered it, or the payer on rows from before that was kept."""
+    return e.created_by or e.payer or ''
+
+
+def trash_expense_entry(entry: ExpenseEntry, deleted_by: str, message: str | None = None, commit: bool = True) -> str | None:
+    """Move an entry to the trash (restorable for 7 days). Commits.
+
+    A recurring day keeps which rule it came from, so a restore can tell whether that rule is still there.
+    """
+    rule = db.session.get(RecurringExpense, entry.recurring_id) if entry.recurring_id else None
+    extra = {'rule': {'id': rule.id, 'uid': rule.uid, 'timestamp': stamp(rule), 'title': rule.title}} if rule else {}
+    label = f"{entry.title} ({entry.date.isoformat()})" if entry.date else entry.title
+    return trash_row('expense_entry', entry, trash_info('expenses', label, entry_owner(entry), deleted_by), message, extra,
+                     commit=commit)
+
+
+def _rule_by_identity(ref: dict) -> RecurringExpense | None:
+    """The rule ``ref`` names, wherever it is now: by its uid, which survives a new id and a new title.
+
+    Days trashed before rules had a uid fall back to the id with the rule's creation time.
+    """
+    if ref.get('uid'):
+        return RecurringExpense.query.filter_by(uid=ref['uid']).first()
+    rule = db.session.get(RecurringExpense, ref['id'])
+    if rule is not None and stamp(rule) == ref.get('timestamp'):
+        return rule
+    if not ref.get('timestamp'):
+        return None
+    created = datetime.fromisoformat(ref['timestamp'])
+    return RecurringExpense.query.filter_by(timestamp=created).order_by(RecurringExpense.id.desc()).first()
+
+
+def _same_rule(rule_data: dict, ref: dict) -> bool:
+    if ref.get('uid'):
+        return rule_data.get('uid') == ref['uid']
+    return rule_data.get('id') == ref.get('id') and rule_data.get('timestamp') == ref.get('timestamp')
+
+
+def _rule_lineage(uid: str) -> list:
+    """Ids of the rule with ``uid`` and of every rule split from it since, however often."""
+    uids, frontier = {uid}, [uid]
+    while frontier:
+        found = {r.uid for r in RecurringExpense.query.filter(RecurringExpense.previous_uid.in_(frontier)).all()}
+        frontier = list(found - uids)
+        uids |= found
+    return [r.id for r in RecurringExpense.query.filter(RecurringExpense.uid.in_(uids)).all()]
+
+
+def _refuse_if_billed(uid: str, day: date, data: dict) -> None:
+    """RestoreConflict when the day's rule, or a rule split from it (even if the rule itself is gone for
+    good), already has this day: restoring the deleted copy as well would count the expense twice.
+
+    A day moved past its rule's end by hand, with nothing else on that date, is restored as usual.
+    """
+    rule_ids = _rule_lineage(uid)
+    if not rule_ids:
+        return
+    for entry in ExpenseEntry.query.filter(ExpenseEntry.recurring_id.in_(rule_ids), ExpenseEntry.date == day).all():
+        if not same_record(entry, data):
+            raise RestoreConflict(_('%(title)s for %(date)s is already there again (added back, or billed by the rule it was split into), so this copy cannot be restored. Delete it for good instead.',
+                                    title=data.get('title') or '', date=day))
+
+
+def _rule_from_trash(ref: dict) -> RecurringExpense | None:
+    """Restore the deleted recurring rule ``ref`` points at, if it is in the trash; returns the restored rule."""
+    for stash in UndoStash.query.filter(UndoStash.kind == 'expense_rule', UndoStash.module == 'expenses').all():
+        rule_data = json.loads(stash.payload).get('rule') or {}
+        if _same_rule(rule_data, ref):
+            # Bringing the rule back restarts its charges, so it takes the right to restore the rule itself
+            if not may_restore(stash.owner):
+                raise RestoreConflict(_('Its recurring rule %(title)s is in the trash too, and only %(name)s or the admin can restore it. Ask them to restore the rule first; then this day can be restored.',
+                                        title=rule_data.get('title') or ref.get('title') or '', name=stash.owner or '?'))
+            restore_stash(stash)
+            db.session.flush()
+            return _rule_by_identity(ref)
+    return None
+
+
+@restorer('expense_entry')
+@serialized
+def _restore_expense_entry(payload: dict):
+    data = payload['row']
+    ref = payload.get('rule')
+    if not ref:
+        restore_row(ExpenseEntry, data)
+        return None
+    note = None
+    day = date.fromisoformat(data['date'])
+    if ref.get('uid'):
+        _refuse_if_billed(ref['uid'], day, data)
+    rule = _rule_by_identity(ref)
+    if rule is None:
+        # The rule was deleted after this day: bring it back from the trash as well, when it is there
+        rule = _rule_from_trash(ref)
+        if rule is None:
+            restore_row(ExpenseEntry, data, recurring_id=None)
+            return _('Its recurring rule %(title)s no longer exists, so it was restored as a one-off expense.', title=ref.get('title') or '')
+        note = _('Its recurring rule %(title)s was restored too.', title=rule.title)
+    if not ref.get('uid') and rule.end_date and day > rule.end_date:
+        # Trashed before rules had a uid, so the rules it was split into are unknown: a newer rule may have
+        # billed this day, and restoring this one too would count the expense twice
+        raise RestoreConflict(_('%(title)s for %(date)s is no longer part of its recurring rule, which was changed after the day was deleted. Delete it for good, or add the day on the Expenses page if it is still needed.',
+                                title=data.get('title') or '', date=day))
+    twin = ExpenseEntry.query.filter_by(recurring_id=rule.id, date=day).first()
+    if twin is not None and not same_record(twin, data):
+        raise RestoreConflict(_('%(title)s for %(date)s was added back since it was deleted, so this copy cannot be restored. Delete it for good instead.',
+                                title=data.get('title') or '', date=day))
+    restore_row(ExpenseEntry, data, recurring_id=rule.id)
+    return note
+
+
 def _parse_split(raw) -> list:
     return list(parse_split(raw)[1])
 
@@ -134,11 +252,16 @@ def _split_shares(amount: float, weights: dict, precision: int = 2, payer: str =
     so settling the displayed figures never leaves a stray 0.01 behind. The payer
     absorbs the rounding difference when they share the expense.
     """
-    total = sum(weights.values())
-    if total <= 0:
+    # Each weight as a fraction of the largest first, so even huge weights (or older rows holding
+    # them) never overflow; unusable weights count as nothing
+    weights = {m: w for m, w in weights.items() if isinstance(w, (int, float)) and math.isfinite(w) and w > 0}
+    if not weights:
         return {}
+    largest = max(weights.values())
+    weights = {m: w / largest for m, w in weights.items()}
+    total = sum(weights.values())
     factor = 10 ** precision
-    units = {m: round(amount * factor * w / total) for m, w in weights.items()}
+    units = {m: round(amount * factor * (w / total)) for m, w in weights.items()}
     diff = round(amount * factor) - sum(units.values())
     if diff and payer in units:
         units[payer] += diff
@@ -147,6 +270,10 @@ def _split_shares(amount: float, weights: dict, precision: int = 2, payer: str =
         for m in list(units)[:abs(diff)]:
             units[m] += step
     return {m: u / factor for m, u in units.items()}
+
+
+# The largest split value accepted (shares, percent or amount); far above any real split
+MAX_SPLIT_WEIGHT = 1e12
 
 
 def _split_people(config) -> list:
@@ -222,7 +349,7 @@ def _split_from_form(form, total: float | None = None):
             w = float(form.get(f'split_weight__{raw}') or 0)
         except (TypeError, ValueError):
             raise SplitError(_('Invalid split value for %(name)s.', name=name))
-        if not math.isfinite(w) or w < 0:
+        if not math.isfinite(w) or w < 0 or w > MAX_SPLIT_WEIGHT:
             raise SplitError(_('Invalid split value for %(name)s.', name=name))
         if w > 0:
             weights[name] = w
@@ -329,6 +456,59 @@ def _load_expense_settings() -> dict:
     return settings
 
 
+# A budget turns amber from this share of it, and red once it is passed
+BUDGET_WARN_AT = 0.8
+
+
+def household_budgets() -> list:
+    """The household's budgets, overall first. Per-person budgets (member set) are not used yet."""
+    rows = ExpenseBudget.query.filter(ExpenseBudget.member.is_(None)).all()
+    return sorted(rows, key=lambda b: (b.category is not None, (b.category or '').casefold()))
+
+
+def budget_status(total: float, per_category: dict, precision: int = 2) -> list:
+    """Each household budget with what was spent against it this month and how close it is."""
+    status = []
+    for b in household_budgets():
+        spent = total if b.category is None else per_category.get(b.category, 0.0)
+        ratio = spent / b.amount if b.amount else 0.0
+        status.append({
+            'category': b.category,
+            'amount': round(b.amount, precision),
+            'spent': round(spent, precision),
+            'percent': round(ratio * 100),
+            'level': 'over' if ratio > 1 else ('near' if ratio >= BUDGET_WARN_AT else 'ok'),
+        })
+    return status
+
+
+def month_spending(month_start: date, month_end: date) -> tuple[float, dict]:
+    """(total, per category) spent in the month; skipped days and settlements do not count."""
+    rows = ExpenseEntry.query.filter(
+        ExpenseEntry.date >= month_start, ExpenseEntry.date <= month_end,
+        (ExpenseEntry.skipped.is_(None)) | (ExpenseEntry.skipped.is_(False)),
+        (ExpenseEntry.is_settlement.is_(None)) | (ExpenseEntry.is_settlement.is_(False)),
+    ).all()
+    total, per_category = 0.0, {}
+    for e in rows:
+        amount = float(e.amount or 0)
+        total += amount
+        if e.category:
+            per_category[e.category] = per_category.get(e.category, 0.0) + amount
+    return total, per_category
+
+
+def budgets_over(today: date) -> list:
+    """Budgets already passed this month, for the note on the Welcome page."""
+    if not ExpenseBudget.query.filter(ExpenseBudget.member.is_(None)).first():
+        return []
+    first = today.replace(day=1)
+    last = first.replace(day=_calendar.monthrange(first.year, first.month)[1])
+    total, per_category = month_spending(first, last)
+    precision = _load_expense_settings().get('fraction_precision', 2)
+    return [b for b in budget_status(total, per_category, precision) if b['level'] == 'over']
+
+
 def _build_month_payload(y: int, m: int) -> dict:
     month_start = date(y, m, 1)
     last_day = _calendar.monthrange(y, m)[1]
@@ -344,6 +524,8 @@ def _build_month_payload(y: int, m: int) -> dict:
     total = 0.0
     per_payer: dict[str, float] = {}
     per_category: dict[str, float] = {}
+    # Spending without a category; shown in the chart, never counted toward a category budget
+    uncategorised = 0.0
     # What each person actually bears after splits (unshared expenses stay with the payer)
     per_share: dict[str, float] = {}
     settings = _load_expense_settings()
@@ -363,6 +545,8 @@ def _build_month_payload(y: int, m: int) -> dict:
                 per_share[name] = per_share.get(name, 0.0) + part
             if e.category:
                 per_category[e.category] = per_category.get(e.category, 0.0) + amt
+            else:
+                uncategorised += amt
         by_date[ds]['entries'].append({
             'id': e.id,
             'title': e.title,
@@ -378,6 +562,8 @@ def _build_month_payload(y: int, m: int) -> dict:
             'split_weights': split_weights,
             'shares': {name: round(part, precision) for name, part in shares.items()},
             'is_settlement': bool(e.is_settlement),
+            'created_by': e.created_by or '',
+            'owner': entry_owner(e),
         })
 
     top_category = None
@@ -388,11 +574,13 @@ def _build_month_payload(y: int, m: int) -> dict:
         'by_date': by_date,
         'missing_recurring': _missing_recurring_days(month_start, month_end, date.today()),
         'balances': _compute_balances(precision),
+        'budgets': budget_status(total, per_category, precision),
         'summary': {
             'total_this_month': total,
             'per_payer': per_payer,
             'per_share': per_share,
             'per_category': per_category,
+            'uncategorised': uncategorised,
             'top_category': top_category,
         },
         'year': y,
@@ -469,7 +657,8 @@ def expenses():
             except SplitError as exc:
                 flash(exc.user_message, 'error')
                 return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
-            db.session.add(ExpenseEntry(date=d, title=title, category=category, unit_price=up, quantity=q, amount=amount, payer=payer, split_with=split_with))
+            created_by = sanitize_text(request.form.get('user', '')).strip() or None
+            db.session.add(ExpenseEntry(date=d, title=title, category=category, unit_price=up, quantity=q, amount=amount, payer=payer, split_with=split_with, created_by=created_by))
             db.session.commit()
             flash(_('Expense added.'), 'success')
             return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
@@ -704,6 +893,12 @@ def _restore_rule_snapshot(payload: dict) -> None:
     rule = restore_row(RecurringExpense, rule_data)
     for data in payload['entries']:
         restore_row(ExpenseEntry, data, recurring_id=rule.id)
+    # Entries kept as history when the rule was deleted: link back the ones that are still there,
+    # as they are now. One deleted since stays deleted; one edited since keeps its edit.
+    for ref in payload.get('kept') or []:
+        entry = db.session.get(ExpenseEntry, ref['id'])
+        if entry is not None and entry.recurring_id is None and stamp(entry) == ref.get('timestamp'):
+            entry.recurring_id = rule.id
 
 
 def _rule_edit_from_request(rid):
@@ -798,6 +993,8 @@ def edit_recurring_expense(rid):
 
         new_rule = RecurringExpense(creator=r.creator, last_generated_date=None, effective_from=split_start, **values)
         new_rule.start_date = max(values['start_date'] or split_start, split_start)
+        # So a day deleted before the split knows the new rule may have billed it again
+        new_rule.previous_uid = r.uid
         db.session.add(new_rule)
         db.session.commit()
         snapshot['new_rule_id'] = new_rule.id
@@ -893,7 +1090,22 @@ def delete_recurring_expense(rid):
         flash(_('Not allowed to delete rule.'), 'error')
         return redirect(url_for('main.expenses'))
     delete_entries = request.form.get('delete_entries') in ('1', 'true', 'on', 'yes')
+    _trash_expense_rule(r, delete_entries, user)
+    return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
+
+
+@serialized
+def _trash_expense_rule(r: RecurringExpense, delete_entries: bool, user: str) -> None:
+    """Move a recurring expense to the trash, with its entries or keeping them as history. Commits.
+
+    Holds the generation lock from the snapshot to the commit, so no day generated in between is lost.
+    """
     snapshot = _rule_snapshot(r)
+    title, creator = r.title, r.creator
+    if not delete_exactly(r):
+        db.session.rollback()
+        flash(_('That was already deleted.'), 'info')
+        return
     if delete_entries:
         try:
             ExpenseEntry.query.filter_by(recurring_id=r.id).delete()
@@ -901,16 +1113,16 @@ def delete_recurring_expense(rid):
             pass
     else:
         # Kept as plain history: left pointing at this id, they would attach themselves to
-        # whichever rule SQLite gives the id to next
+        # whichever rule SQLite gives the id to next. They stay editable, so the trash keeps only
+        # which rows they are: a restore relinks the ones still there and keeps their later edits.
+        snapshot['kept'] = [{'id': e['id'], 'timestamp': e.get('timestamp')} for e in snapshot['entries']]
+        snapshot['entries'] = []
         ExpenseEntry.query.filter_by(recurring_id=r.id).update({ExpenseEntry.recurring_id: None})
-    db.session.delete(r)
-    db.session.commit()
     if delete_entries:
-        message = _('Recurring rule deleted. Linked generated entries deleted.')
+        message = _('Recurring rule moved to the trash with its generated entries.')
     else:
-        message = _('Recurring rule deleted. Linked generated entries kept as history.')
-    offer_undo('expense_rule', snapshot, message)
-    return redirect(url_for('main.recurring_expenses_page', tab='recurring-rules'))
+        message = _('Recurring rule moved to the trash. Its generated entries are kept as history.')
+    offer_undo('expense_rule', snapshot, message, trash=trash_info('expenses', title, creator, user))
 
 
 
@@ -941,16 +1153,40 @@ def expenses_settings():
 
 
 
+@main_bp.route('/expenses/budgets', methods=['POST'])
+def expenses_budgets():
+    """Save the household's monthly budgets: an overall one and one per category, all optional."""
+    user = sanitize_text(request.form.get('user', ''))
+    back = redirect(url_for('main.recurring_expenses_page', tab='general-settings'))
+    if not is_admin(user):
+        flash(_('Only admin can update settings.'), 'error')
+        return back
+    budgets = {}
+    for raw_category, raw_amount in zip(request.form.getlist('budget_category'), request.form.getlist('budget_amount')):
+        category = sanitize_text(raw_category or '').strip()[:64] or None
+        amount = _form_number(raw_amount)
+        if amount is None or amount == 0:
+            continue
+        if not math.isfinite(amount) or amount < 0:
+            flash(_('Invalid budget for %(name)s.', name=category or _('Overall')), 'error')
+            return back
+        budgets[category] = amount
+    ExpenseBudget.query.filter(ExpenseBudget.member.is_(None)).delete(synchronize_session=False)
+    for category, amount in budgets.items():
+        db.session.add(ExpenseBudget(category=category, member=None, amount=amount, updated_by=user))
+    db.session.commit()
+    flash(_('Budgets saved.'), 'success')
+    return back
+
+
 @main_bp.route('/expenses/delete/<int:entry_id>', methods=['POST'])
 def delete_expense_entry(entry_id):
     entry = db.get_or_404(ExpenseEntry, entry_id)
     user = sanitize_text(request.form.get('user', ''))
-    if not can_modify(user, entry.payer or ''):
+    if not can_modify(user, entry_owner(entry)):
         flash(_('Not allowed to delete entry.'), 'error')
         return redirect(url_for('main.expenses'))
-    db.session.delete(entry)
-    db.session.commit()
-    flash(_('Expense deleted.'), 'success')
+    trash_expense_entry(entry, user, _('%(title)s moved to the trash.', title=entry.title))
     # Preserve view
     today = date.today()
     y = request.args.get('y') or today.year
@@ -963,7 +1199,7 @@ def delete_expense_entry(entry_id):
 def edit_expense_entry(entry_id):
     entry = db.get_or_404(ExpenseEntry, entry_id)
     user = sanitize_text(request.form.get('user', ''))
-    if not can_modify(user, entry.payer or ''):
+    if not can_modify(user, entry_owner(entry)):
         flash(_('Not allowed to edit entry.'), 'error')
         return redirect(url_for('main.expenses'))
     # Update fields
@@ -1015,16 +1251,21 @@ def _redirect_to_view(d: date | None = None):
     return redirect(url_for('main.expenses', y=y, m=m, sel=sel))
 
 
+def can_skip(e: ExpenseEntry) -> bool:
+    """Only a recurring day can be skipped (never a settlement); a skipped day can always be restored."""
+    return e.recurring_id is not None and not e.is_settlement
+
+
 @main_bp.route('/expenses/skip/<int:entry_id>', methods=['POST'])
 def toggle_skip_expense_entry(entry_id):
     """Skip a day (e.g. no newspaper) without deleting it, or restore a skipped day."""
     entry = db.get_or_404(ExpenseEntry, entry_id)
     user = sanitize_text(request.form.get('user', ''))
-    if not can_modify(user, entry.payer or ''):
+    if not can_modify(user, entry_owner(entry)):
         flash(_('Not allowed to change entry.'), 'error')
         return _redirect_to_view(entry.date)
     # Only recurring days can be skipped; a skipped day can always be restored
-    if not entry.skipped and (entry.recurring_id is None or entry.is_settlement):
+    if not entry.skipped and not can_skip(entry):
         flash(_('Only recurring days can be skipped.'), 'error')
         return _redirect_to_view(entry.date)
     entry.skipped = not bool(entry.skipped)
@@ -1084,6 +1325,7 @@ def settle_up():
         payer=from_member,
         split_with=json.dumps([to_member]),
         is_settlement=True,
+        created_by=user or None,
     ))
     db.session.commit()
     flash(_('Settlement recorded.'), 'success')
@@ -1097,17 +1339,15 @@ def bulk_delete_expenses():
     if not ids:
         flash(_('No entries selected.'), 'warning')
         return redirect(url_for('main.expenses'))
-    deleted = 0
-    for entry_id in ids:
-        try:
-            entry = db.session.get(ExpenseEntry, int(entry_id))
-            if entry and can_modify(user, entry.payer or ''):
-                db.session.delete(entry)
-                deleted += 1
-        except Exception:
-            continue
-    db.session.commit()
-    flash(ngettext('%(num)s expense deleted.', '%(num)s expenses deleted.', deleted), 'success')
+    stashed = []
+    # Every entry and its Undo are committed together, after all ids are checked
+    for entry_id in valid_ids(ids):
+        entry = db.session.get(ExpenseEntry, entry_id)
+        if entry and can_modify(user, entry_owner(entry)):
+            token = trash_expense_entry(entry, user, commit=False)
+            if token:
+                stashed.append(token)
+    offer_batch_undo(stashed, ngettext('%(num)s expense moved to the trash.', '%(num)s expenses moved to the trash.', len(stashed)))
     # Preserve view
     today = date.today()
     y = request.args.get('y') or today.year
@@ -1144,6 +1384,107 @@ def api_expenses_month():
     return jsonify(payload)
 
 
+_CSV_COLUMNS = ('date', 'title', 'category', 'unit_price', 'quantity', 'amount', 'payer', 'split', 'recurring', 'settlement', 'added_by')
+# A spreadsheet treats text starting with one of these as a formula
+_CSV_FORMULA_PREFIXES = ('=', '+', '-', '@', '\t', '\r')
+
+
+def _csv_text(value) -> str:
+    text = '' if value is None else str(value)
+    return "'" + text if text.startswith(_CSV_FORMULA_PREFIXES) else text
+
+
+def _csv_number(value, precision: int | None = None) -> str:
+    """A plain decimal for the CSV, never 1e+06: spreadsheets and our own import read it back as written."""
+    if value is None:
+        return ''
+    value = float(value)
+    if precision is not None:
+        return f'{value:.{precision}f}'
+    # Shortest exact form of the number, written out without an exponent
+    text = format(Decimal(repr(value)), 'f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def _csv_split(e: ExpenseEntry) -> str:
+    """Who shares the expense, e.g. "Alice;Bob" for an even split or "Alice (60%);Bob (40%)"."""
+    mode, weights = parse_split(e.split_with)
+    if mode == 'equal' or e.is_settlement:
+        return ';'.join(weights)
+    suffix = '%' if mode == 'percent' else ''
+    # Weights written out in full (123456.78, not 123457 or 1e+06), so importing them back changes nothing
+    return ';'.join(f'{name} ({_csv_number(w)}{suffix})' for name, w in weights.items())
+
+
+def _export_range(args, today: date):
+    """(start, end, filename part) from ?month=YYYY-MM or ?start=&end=; raises FormError on bad input."""
+    month_s = (args.get('month') or '').strip()
+    start_s = (args.get('start') or '').strip()
+    end_s = (args.get('end') or '').strip()
+    if month_s and (start_s or end_s):
+        raise FormError(_('Choose either a month or a start and end date, not both.'))
+    if start_s or end_s:
+        try:
+            start = datetime.strptime(start_s, '%Y-%m-%d').date()
+            end = datetime.strptime(end_s, '%Y-%m-%d').date()
+        except ValueError:
+            raise FormError(_('Invalid date range. Use start and end dates like 2026-10-01.'))
+        if end < start:
+            raise FormError(_('The end date is before the start date.'))
+        return start, end, f'{start:%Y-%m-%d}-to-{end:%Y-%m-%d}'
+    if month_s:
+        try:
+            first = datetime.strptime(month_s, '%Y-%m').date()
+        except ValueError:
+            raise FormError(_('Invalid month. Use a month like 2026-10.'))
+    else:
+        first = today.replace(day=1)
+    last = first.replace(day=_calendar.monthrange(first.year, first.month)[1])
+    return first, last, f'{first:%Y-%m}'
+
+
+@main_bp.route('/expenses/export.csv', methods=['GET'])
+def export_expenses_csv():
+    """Entries for a month (?month=YYYY-MM) or a date range (?start=&end=) as a CSV file. Skipped days are left out."""
+    today = date.today()
+    try:
+        start, end, label = _export_range(request.args, today)
+    except FormError as exc:
+        return Response(exc.user_message, status=400, mimetype='text/plain')
+    _generate_recurring_entries_until(today)
+    precision = _load_expense_settings().get('fraction_precision', 2)
+    entries = (
+        ExpenseEntry.query
+        .filter(ExpenseEntry.date >= start, ExpenseEntry.date <= end)
+        .filter((ExpenseEntry.skipped.is_(None)) | (ExpenseEntry.skipped.is_(False)))
+        .order_by(ExpenseEntry.date.asc(), ExpenseEntry.timestamp.asc())
+        .all()
+    )
+    out = io.StringIO()
+    # The BOM lets Excel see the file is UTF-8, so names in Hindi and other scripts show correctly
+    out.write('﻿')
+    writer = csv.writer(out)
+    writer.writerow(_CSV_COLUMNS)
+    for e in entries:
+        writer.writerow([
+            e.date.strftime('%Y-%m-%d'),
+            _csv_text(e.title),
+            _csv_text(e.category),
+            _csv_number(e.unit_price, precision),
+            _csv_number(e.quantity),
+            _csv_number(e.amount, precision),
+            _csv_text(e.payer),
+            _csv_text(_csv_split(e)),
+            'yes' if e.recurring_id else 'no',
+            'yes' if e.is_settlement else 'no',
+            _csv_text(e.created_by),
+        ])
+    response = Response(out.getvalue().encode('utf-8'), mimetype='text/csv')
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = f'attachment; filename="homehub-expenses-{label}.csv"'
+    return response
+
+
 @main_bp.route('/expenses/recurring', methods=['GET'])
 def recurring_expenses_page():
     """Dedicated page for managing recurring expense rules and settings."""
@@ -1165,6 +1506,7 @@ def recurring_expenses_page():
         config=config,
         split_people=_split_people(config),
         expense_settings=expense_settings,
+        budgets={b.category or '': b.amount for b in household_budgets()},
         active_tab=active_tab,
         today=today,
     )

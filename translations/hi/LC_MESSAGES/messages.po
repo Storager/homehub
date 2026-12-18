@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  HomeHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-17 16:40+0530\n"
+"POT-Creation-Date: 2026-12-18 12:11+0000\n"
 "PO-Revision-Date: 2026-10-07 20:49+0530\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -15,16 +15,666 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/__init__.py
 #, python-format
 msgid "Upload is too large. The limit is %(limit)s MB."
 msgstr "अपलोड बहुत बड़ा है। सीमा %(limit)s MB है।"
 
-#: app/blueprints/__init__.py app/blueprints/expenses.py
+#: app/api/core.py
+msgid "A valid API token is required. Send it as \"Authorization: Bearer <token>\"."
+msgstr "एक सही API टोकन ज़रूरी है। इसे \"Authorization: Bearer <token>\" के रूप में भेजें।"
+
+#: app/api/core.py
+msgid "This token does not have access to that."
+msgstr "इस टोकन को इसकी अनुमति नहीं है।"
+
+#: app/api/core.py
+msgid "Not found."
+msgstr "नहीं मिला।"
+
+#: app/api/core.py
+msgid "The request is not valid."
+msgstr "अनुरोध सही नहीं है।"
+
+#: app/api/core.py
+msgid "That cannot be done right now."
+msgstr "यह अभी नहीं किया जा सकता।"
+
+#: app/api/core.py
+msgid "The request is too large."
+msgstr "अनुरोध बहुत बड़ा है।"
+
+#: app/api/core.py
+msgid "That method is not allowed here."
+msgstr "यहां यह तरीका (method) इस्तेमाल नहीं किया जा सकता।"
+
+#: app/api/core.py app/blueprints/__init__.py app/blueprints/expenses.py
 msgid "Something went wrong. Please try again."
 msgstr "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।"
+
+#: app/api/core.py
+msgid "A service HomeHub relies on could not be reached. Try again later."
+msgstr "HomeHub जिस सेवा पर निर्भर है, उससे संपर्क नहीं हो सका। बाद में फिर से कोशिश करें।"
+
+#: app/api/core.py
+#, python-format
+msgid "This token can read %(tool)s but not change it."
+msgstr "यह टोकन %(tool)s पढ़ सकता है, लेकिन बदल नहीं सकता।"
+
+#: app/api/core.py
+#, python-format
+msgid "This token has no access to %(tool)s."
+msgstr "इस टोकन को %(tool)s की अनुमति नहीं है।"
+
+#: app/api/core.py
+msgid "This token cannot act as family members, so \"by\" is not allowed."
+msgstr "यह टोकन परिवार के सदस्यों की ओर से काम नहीं कर सकता, इसलिए \"by\" की अनुमति नहीं है।"
+
+#: app/api/core.py
+msgid "The API cannot act as the admin."
+msgstr "API एडमिन की ओर से काम नहीं कर सकता।"
+
+#: app/api/core.py app/api/home.py
+#, python-format
+msgid "%(name)s is not a family member."
+msgstr "%(name)s परिवार के सदस्य नहीं हैं।"
+
+#: app/api/core.py
+#, python-format
+msgid "This token is called %(name)s, the same as a person in HomeHub, so its changes would look like theirs. Ask the admin to rename the token under Admin tools > API access."
+msgstr "इस टोकन का नाम %(name)s है, जो HomeHub में किसी व्यक्ति का भी नाम है, इसलिए इसके बदलाव उनके लगेंगे। एडमिन से कहें कि एडमिन टूल > API एक्सेस में टोकन का नाम बदलें।"
+
+#: app/api/core.py
+msgid "Say which family member this is for with \"by\"."
+msgstr "\"by\" से बताएं कि यह परिवार के किस सदस्य के लिए है।"
+
+#: app/api/core.py
+msgid "This token is not allowed to delete."
+msgstr "इस टोकन को हटाने की अनुमति नहीं है।"
+
+#: app/api/core.py
+msgid "This token may only move reminders to the trash: it was made when Allow deleting covered nothing else. Create a new token to delete in other tools."
+msgstr "यह टोकन सिर्फ़ रिमाइंडर ट्रैश में भेज सकता है: यह तब बना था जब हटाने की अनुमति में और कुछ शामिल नहीं था। दूसरे टूल में हटाने के लिए नया टोकन बनाएं।"
+
+#: app/api/core.py
+#, python-format
+msgid "%(field)s %(problem)s."
+msgstr "%(field)s: %(problem)s।"
+
+#: app/api/core.py
+msgid "The request body can be at most 64 KB."
+msgstr "अनुरोध का डेटा ज़्यादा से ज़्यादा 64 KB हो सकता है।"
+
+#: app/api/core.py
+msgid "The request body must be JSON."
+msgstr "अनुरोध का डेटा JSON होना चाहिए।"
+
+#: app/api/core.py
+msgid "The request body must be a JSON object."
+msgstr "अनुरोध का डेटा एक JSON ऑब्जेक्ट होना चाहिए।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "quantity %(num)s,"
+msgstr "मात्रा %(num)s,"
+
+#: app/api/expenses.py
+msgid "Use either date or from and to, not both."
+msgstr "या तो date इस्तेमाल करें या from और to, दोनों नहीं।"
+
+#: app/api/expenses.py app/api/home.py
+msgid "Send both from and to."
+msgstr "from और to दोनों भेजें।"
+
+#: app/api/expenses.py app/api/home.py
+msgid "to must be on or after from."
+msgstr "to की तारीख from के दिन या उसके बाद की होनी चाहिए।"
+
+#: app/api/expenses.py app/api/home.py
+#, python-format
+msgid "The range can be at most %(num)s days."
+msgstr "अवधि ज़्यादा से ज़्यादा %(num)s दिन की हो सकती है।"
+
+#: app/api/expenses.py
+msgid "Only today and earlier days can be changed."
+msgstr "सिर्फ़ आज और पिछले दिन बदले जा सकते हैं।"
+
+#: app/api/expenses.py
+msgid "That recurring expense was not found."
+msgstr "यह दोहराने वाला खर्च नहीं मिला।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "%(title)s on %(date)s was deleted in HomeHub. Add it back on the expenses page first."
+msgstr "%(date)s का %(title)s HomeHub में हटा दिया गया था। पहले इसे खर्च वाले पेज पर वापस जोड़ें।"
+
+#: app/api/expenses.py app/blueprints/expenses.py
+msgid "That day is not part of this recurring rule."
+msgstr "वह दिन इस दोहराने के नियम में नहीं आता।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "%(name)s cannot change this entry."
+msgstr "%(name)s यह एंट्री नहीं बदल सकते।"
+
+#: app/api/expenses.py app/blueprints/expenses.py
+msgid "Only recurring days can be skipped."
+msgstr "सिर्फ़ दोहराने वाले दिन छोड़े जा सकते हैं।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "%(title)s skipped on %(date)s."
+msgstr "%(date)s को %(title)s छोड़ दिया गया।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "%(title)s restored on %(date)s."
+msgstr "%(date)s को %(title)s वापस जोड़ दिया गया।"
+
+#: app/api/expenses.py
+msgid "This entry has no unit price, so its quantity cannot set the amount."
+msgstr "इस एंट्री की प्रति यूनिट कीमत नहीं है, इसलिए मात्रा से रकम तय नहीं हो सकती।"
+
+#: app/api/expenses.py app/blueprints/expense_import.py
+#: app/blueprints/expenses.py
+msgid "Invalid amount."
+msgstr "रकम सही नहीं है।"
+
+#: app/api/expenses.py
+#, python-format
+msgid "Unknown category: %(name)s. Use one set on the expenses page: %(keys)s."
+msgstr "अनजान श्रेणी: %(name)s। खर्च वाले पेज पर बनी कोई श्रेणी इस्तेमाल करें: %(keys)s।"
+
+#: app/api/expenses.py
+msgid "Say which family member paid with \"by\"."
+msgstr "\"by\" से बताएं कि परिवार के किस सदस्य ने भुगतान किया।"
+
+#: app/api/expenses.py app/api/household.py
+#, python-format
+msgid "%(field)s cannot be empty."
+msgstr "%(field)s खाली नहीं हो सकता।"
+
+#: app/api/expenses.py
+msgid "Send either amount, or unit_price and quantity."
+msgstr "या तो amount भेजें, या unit_price और quantity।"
+
+#: app/api/expenses.py
+msgid "That expense was not found."
+msgstr "यह खर्च नहीं मिला।"
+
+#: app/api/expenses.py
+msgid "This is a day of a recurring expense. Skip it instead, or delete it in HomeHub."
+msgstr "यह दोहराए जाने वाले खर्च का एक दिन है। इसके बजाय इसे छोड़ें, या HomeHub में हटाएं।"
+
+#: app/api/expenses.py app/api/home.py app/api/household.py
+#, python-format
+msgid "%(title)s moved to the trash. It can be restored from the Trash page for 7 days."
+msgstr "%(title)s ट्रैश में भेज दिया गया। इसे 7 दिन तक ट्रैश पेज से वापस लाया जा सकता है।"
+
+#: app/api/home.py
+msgid "This needs a token that can act as family members."
+msgstr "इसके लिए ऐसा टोकन चाहिए जो परिवार के सदस्यों की ओर से काम कर सके।"
+
+#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+msgid "Home"
+msgstr "घर पर"
+
+#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+msgid "Away"
+msgstr "घर से दूर"
+
+#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+msgid "Out"
+msgstr "बाहर"
+
+#: app/api/home.py static/js/pages/home/presence.js templates/index.html
+msgid "Traveling"
+msgstr "यात्रा पर"
+
+#: app/api/home.py
+#, python-format
+msgid "%(name)s is home."
+msgstr "%(name)s घर पर हैं।"
+
+#: app/api/home.py
+#, python-format
+msgid "%(name)s is away."
+msgstr "%(name)s घर से दूर हैं।"
+
+#: app/api/home.py
+#, python-format
+msgid "Status for %(name)s: %(text)s"
+msgstr "%(name)s का स्टेटस: %(text)s"
+
+#: app/api/home.py
+#, python-format
+msgid "Status for %(name)s cleared."
+msgstr "%(name)s का स्टेटस हटा दिया गया।"
+
+#: app/api/home.py
+msgid "Use either scope or from and to, not both."
+msgstr "या तो scope इस्तेमाल करें या from और to, दोनों नहीं।"
+
+#: app/api/home.py app/blueprints/dashboard.py
+msgid "Title required"
+msgstr "शीर्षक ज़रूरी है"
+
+#: app/api/home.py
+#, python-format
+msgid "Unknown category: %(name)s. Use a key from config.yml: %(keys)s."
+msgstr "अनजान श्रेणी: %(name)s। config.yml की कोई key इस्तेमाल करें: %(keys)s।"
+
+#: app/api/home.py
+#, python-format
+msgid "Reminder added: %(title)s, %(when)s."
+msgstr "रिमाइंडर जोड़ दिया गया: %(title)s, %(when)s।"
+
+#: app/api/home.py
+msgid "This is a date of a recurring reminder. Recurring reminders are changed in HomeHub."
+msgstr "यह दोहराने वाले रिमाइंडर की एक तारीख है। दोहराने वाले रिमाइंडर HomeHub में ही बदले जाते हैं।"
+
+#: app/api/home.py
+msgid "That reminder was not found."
+msgstr "यह रिमाइंडर नहीं मिला।"
+
+#: app/api/home.py
+#, python-format
+msgid "%(name)s cannot change this reminder."
+msgstr "%(name)s यह रिमाइंडर नहीं बदल सकते।"
+
+#: app/api/home.py
+#, python-format
+msgid "%(title)s is done."
+msgstr "%(title)s पूरा हुआ।"
+
+#: app/api/home.py
+#, python-format
+msgid "%(title)s is not done."
+msgstr "%(title)s अभी बाकी है।"
+
+#: app/api/home.py
+msgid "Send at least one field to change."
+msgstr "बदलने के लिए कम से कम एक फ़ील्ड भेजें।"
+
+#: app/api/home.py
+msgid "This reminder belongs to a recurring reminder. Recurring reminders are changed in HomeHub."
+msgstr "यह रिमाइंडर एक दोहराने वाले रिमाइंडर का हिस्सा है। दोहराने वाले रिमाइंडर HomeHub में ही बदले जाते हैं।"
+
+#: app/api/home.py
+#, python-format
+msgid "Reminder updated: %(title)s, %(when)s."
+msgstr "रिमाइंडर बदल दिया गया: %(title)s, %(when)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "Added to the shopping list: %(item)s."
+msgstr "शॉपिंग लिस्ट में जोड़ा गया: %(item)s।"
+
+#: app/api/household.py
+msgid "That item was not found."
+msgstr "यह आइटम नहीं मिला।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(item)s ticked off."
+msgstr "%(item)s पर निशान लगा दिया गया।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(item)s is back on the shopping list."
+msgstr "%(item)s फिर से शॉपिंग लिस्ट में है।"
+
+#: app/api/household.py
+#, python-format
+msgid "Chore added: %(chore)s, due %(date)s."
+msgstr "काम जोड़ दिया गया: %(chore)s, नियत तारीख %(date)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "Chore added: %(chore)s."
+msgstr "काम जोड़ दिया गया: %(chore)s।"
+
+#: app/api/household.py
+msgid "That chore was not found."
+msgstr "यह काम नहीं मिला।"
+
+#: app/api/household.py
+#, python-format
+msgid "This is an old copy of the recurring chore %(chore)s. Use chore %(id)s, the current one."
+msgstr "यह दोहराने वाले काम %(chore)s की पुरानी कॉपी है। मौजूदा काम %(id)s इस्तेमाल करें।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(chore)s is already done. Next due on %(date)s."
+msgstr "%(chore)s पहले ही पूरा हो चुका है। अगली नियत तारीख: %(date)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(chore)s is already done."
+msgstr "%(chore)s पहले ही पूरा हो चुका है।"
+
+#: app/api/household.py app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s done. That was its last date."
+msgstr "%(chore)s पूरा हुआ। यह इसकी आखिरी तारीख थी।"
+
+#: app/api/household.py app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s done. Next due on %(date)s."
+msgstr "%(chore)s पूरा हुआ। अगली नियत तारीख: %(date)s।"
+
+#: app/api/household.py app/blueprints/chores.py
+msgid "This recurring chore has ended."
+msgstr "यह दोहराने वाला काम खत्म हो चुका है।"
+
+#: app/api/household.py app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s is open again. Due on %(date)s."
+msgstr "%(chore)s फिर से बाकी है। नियत तारीख: %(date)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(chore)s is not done."
+msgstr "%(chore)s अभी बाकी है।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(chore)s done."
+msgstr "%(chore)s पूरा हुआ।"
+
+#: app/api/household.py app/blueprints/notes.py
+msgid "Note added."
+msgstr "नोट जोड़ दिया गया।"
+
+#: app/api/household.py app/blueprints/recipes.py
+msgid "Invalid link URL."
+msgstr "लिंक का यूआरएल सही नहीं है।"
+
+#: app/api/household.py app/blueprints/recipes.py static/js/pages/recipes.js
+msgid "Please add ingredients or instructions (or both)."
+msgstr "कृपया सामग्री या बनाने की विधि (या दोनों) लिखें।"
+
+#: app/api/household.py
+#, python-format
+msgid "Recipe added: %(title)s."
+msgstr "व्यंजन जोड़ दिया गया: %(title)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "Added %(name)s, expires %(date)s."
+msgstr "%(name)s जोड़ दिया गया, एक्सपायरी %(date)s।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(name)s cannot change this item."
+msgstr "%(name)s यह आइटम नहीं बदल सकते।"
+
+#: app/api/household.py
+#, python-format
+msgid "Shopping item updated: %(item)s%(tags)s."
+msgstr "शॉपिंग आइटम बदल दिया गया: %(item)s%(tags)s।"
+
+#: app/api/household.py
+msgid "This chore belongs to a recurring chore. Recurring chores are changed in HomeHub."
+msgstr "यह काम एक दोहराने वाले काम का हिस्सा है। दोहराने वाले काम HomeHub में ही बदले जाते हैं।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(name)s cannot change this chore."
+msgstr "%(name)s यह काम नहीं बदल सकते।"
+
+#: app/api/household.py
+#, python-format
+msgid ", due %(date)s"
+msgstr ", नियत तारीख %(date)s"
+
+#: app/api/household.py
+#, python-format
+msgid "Chore updated: %(chore)s%(due)s."
+msgstr "काम बदल दिया गया: %(chore)s%(due)s।"
+
+#: app/api/household.py
+msgid "That recipe was not found."
+msgstr "यह व्यंजन नहीं मिला।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(name)s cannot change this recipe."
+msgstr "%(name)s यह व्यंजन नहीं बदल सकते।"
+
+#: app/api/household.py
+#, python-format
+msgid "Recipe updated: %(title)s."
+msgstr "व्यंजन बदल दिया गया: %(title)s।"
+
+#: app/api/household.py
+msgid "That note was not found."
+msgstr "यह नोट नहीं मिला।"
+
+#: app/api/household.py
+#, python-format
+msgid "%(name)s cannot change this note."
+msgstr "%(name)s यह नोट नहीं बदल सकते।"
+
+#: app/api/mcp.py
+msgid "The MCP endpoint only accepts POST."
+msgstr "MCP एंडपॉइंट सिर्फ़ POST स्वीकार करता है।"
+
+#: app/api/routes.py
+#, python-format
+msgid "%(field)s was given more than once."
+msgstr "%(field)s एक से ज़्यादा बार दिया गया।"
+
+#: app/api/routes.py
+#, python-format
+msgid "%(field)s is not a known field here."
+msgstr "%(field)s यहां कोई जाना-पहचाना फ़ील्ड नहीं है।"
+
+#: app/api/tokens.py
+msgid "Not available for this tool"
+msgstr "इस टूल के लिए उपलब्ध नहीं"
+
+#: app/api/tokens.py
+msgid "Who is home"
+msgstr "घर पर कौन है"
+
+#: app/api/tokens.py
+msgid "Everyone's Home or Away"
+msgstr "हर किसी का घर पर या घर से दूर होना"
+
+#: app/api/tokens.py
+msgid "Set a person Home or Away (needs Act as family members)"
+msgstr "किसी को घर पर या घर से दूर सेट करें (परिवार के सदस्यों की ओर से काम करना ज़रूरी)"
+
+#: app/api/tokens.py
+msgid "Personal status"
+msgstr "निजी स्टेटस"
+
+#: app/api/tokens.py
+msgid "Everyone's status text"
+msgstr "हर किसी का स्टेटस"
+
+#: app/api/tokens.py
+msgid "Set or clear a person's status (needs Act as family members)"
+msgstr "किसी का स्टेटस सेट करें या हटाएं (परिवार के सदस्यों की ओर से काम करना ज़रूरी)"
+
+#: app/api/tokens.py
+msgid "Notice board"
+msgstr "सूचना बोर्ड"
+
+#: app/api/tokens.py
+msgid "Read only. Only the admin can change the notice in HomeHub."
+msgstr "सिर्फ़ पढ़ने के लिए। सूचना HomeHub में सिर्फ़ एडमिन बदल सकता है।"
+
+#: app/api/tokens.py
+msgid "Not available: only the admin can change the notice"
+msgstr "उपलब्ध नहीं: सूचना सिर्फ़ एडमिन बदल सकता है"
+
+#: app/api/tokens.py templates/index.html
+msgid "Weather"
+msgstr "मौसम"
+
+#: app/api/tokens.py
+msgid "Current weather, the next 24 hours and 7 days, for the place set in config.yml"
+msgstr "config.yml में दी गई जगह का अभी का मौसम, अगले 24 घंटे और 7 दिन"
+
+#: app/api/tokens.py
+msgid "Not available: weather can only be read"
+msgstr "उपलब्ध नहीं: मौसम सिर्फ़ पढ़ा जा सकता है"
+
+#: app/api/tokens.py
+msgid "Weather is switched off in config.yml."
+msgstr "config.yml में मौसम बंद है।"
+
+#: app/api/tokens.py templates/index.html
+msgid "Reminders"
+msgstr "रिमाइंडर"
+
+#: app/api/tokens.py
+msgid "Reminders for a day, a week or a range"
+msgstr "एक दिन, एक हफ़्ते या किसी अवधि के रिमाइंडर"
+
+#: app/api/tokens.py
+msgid "Add and edit reminders, mark them done or not done"
+msgstr "रिमाइंडर जोड़ें और बदलें, उन्हें पूरा या बाकी मार्क करें"
+
+#: app/api/tokens.py
+msgid "Shopping list"
+msgstr "शॉपिंग लिस्ट"
+
+#: app/api/tokens.py
+msgid "Items with their tags"
+msgstr "आइटम और उनके टैग"
+
+#: app/api/tokens.py
+msgid "Add, edit and tick items"
+msgstr "आइटम जोड़ें, बदलें और उन पर निशान लगाएं"
+
+#: app/api/tokens.py templates/index.html
+msgid "Chores"
+msgstr "घर के काम"
+
+#: app/api/tokens.py
+msgid "Chores with due dates and tags"
+msgstr "नियत तारीख और टैग के साथ घर के काम"
+
+#: app/api/tokens.py
+msgid "Add and edit chores, mark them done or not done"
+msgstr "काम जोड़ें और बदलें, उन्हें पूरा या बाकी मार्क करें"
+
+#: app/api/tokens.py
+msgid "Notes"
+msgstr "नोट्स"
+
+#: app/api/tokens.py
+msgid "Shared notes"
+msgstr "साझा नोट्स"
+
+#: app/api/tokens.py
+msgid "Add a note"
+msgstr "नोट जोड़ें"
+
+#: app/api/tokens.py
+msgid "Recipes"
+msgstr "व्यंजन"
+
+#: app/api/tokens.py
+msgid "Recipes with their tags"
+msgstr "व्यंजन और उनके टैग"
+
+#: app/api/tokens.py
+msgid "Add and edit recipes"
+msgstr "व्यंजन जोड़ें और बदलें"
+
+#: app/api/tokens.py
+msgid "Expiry tracker"
+msgstr "एक्सपायरी ट्रैकर"
+
+#: app/api/tokens.py
+msgid "Items with expiry dates"
+msgstr "एक्सपायरी तारीख वाले आइटम"
+
+#: app/api/tokens.py templates/shopping.html
+msgid "Add an item"
+msgstr "आइटम जोड़ें"
+
+#: app/api/tokens.py
+msgid "Expenses"
+msgstr "खर्च"
+
+#: app/api/tokens.py
+msgid "Recurring expenses and entries"
+msgstr "दोहराने वाले खर्च और एंट्री"
+
+#: app/api/tokens.py
+msgid "Skip or restore a recurring day, change its quantity, add an expense"
+msgstr "दोहराने वाले दिन को छोड़ें या वापस लाएं, उसकी मात्रा बदलें, खर्च जोड़ें"
+
+#: app/api/tokens.py static/js/pages/api_access.js
+msgid "Give the token a name."
+msgstr "टोकन को एक नाम दें।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "The name can be at most %(num)s characters."
+msgstr "नाम ज़्यादा से ज़्यादा %(num)s अक्षरों का हो सकता है।"
+
+#: app/api/tokens.py
+msgid "The name cannot be the admin name."
+msgstr "नाम एडमिन का नाम नहीं हो सकता।"
+
+#: app/api/tokens.py
+msgid "The name cannot be the name of a family member."
+msgstr "नाम परिवार के किसी सदस्य का नाम नहीं हो सकता।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "A revoked token is already called %(name)s. Regenerate it to use it again, or pick another name."
+msgstr "%(name)s नाम का एक रद्द किया गया टोकन पहले से है। उसे फिर से इस्तेमाल करने के लिए नया बनाएं, या कोई और नाम चुनें।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "A token called %(name)s already exists."
+msgstr "%(name)s नाम का टोकन पहले से मौजूद है।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "Unknown tool: %(name)s."
+msgstr "अनजान टूल: %(name)s।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "%(tool)s cannot be given the level %(level)s."
+msgstr "%(tool)s को %(level)s स्तर नहीं दिया जा सकता।"
+
+#: app/api/tokens.py
+#, python-format
+msgid "%(tool)s with Read & write needs Act as family members."
+msgstr "पढ़ने और बदलने वाले %(tool)s के लिए परिवार के सदस्यों की ओर से काम करना ज़रूरी है।"
+
+#: app/api/tokens.py
+msgid "Revoke the token before deleting it."
+msgstr "हटाने से पहले टोकन रद्द करें।"
+
+#: app/api/weather.py
+msgid "Weather has no latitude and longitude in config.yml, so only a browser can look it up for its own location."
+msgstr "config.yml में मौसम के लिए अक्षांश और देशांतर नहीं दिए गए हैं, इसलिए सिर्फ़ ब्राउज़र ही अपनी जगह का मौसम देख सकता है।"
+
+#: app/api/weather.py
+msgid "The weather service could not be reached. Try again in a few minutes."
+msgstr "मौसम सेवा से संपर्क नहीं हो सका। कुछ मिनट बाद फिर से कोशिश करें।"
+
+#: app/api/weather.py
+#, python-format
+msgid "%(description)s, %(temp)s%(unit)s (feels like %(feels)s%(unit)s)."
+msgstr "%(description)s, %(temp)s%(unit)s (महसूस होता है %(feels)s%(unit)s)।"
+
+#: app/api/weather.py
+#, python-format
+msgid "Today %(low)s to %(high)s%(unit)s, %(chance)s%% chance of rain."
+msgstr "आज %(low)s से %(high)s%(unit)s, बारिश की संभावना %(chance)s%%।"
 
 #: app/blueprints/__init__.py
 msgid "Offline"
@@ -38,6 +688,41 @@ msgstr "आप ऑफ़लाइन हैं"
 msgid "This page is not available offline."
 msgstr "यह पेज ऑफ़लाइन उपलब्ध नहीं है।"
 
+#: app/blueprints/api_admin.py
+msgid "Only admin can manage API tokens."
+msgstr "API टोकन सिर्फ़ एडमिन संभाल सकता है।"
+
+#: app/blueprints/api_admin.py templates/api_access.html
+msgid "Read & write"
+msgstr "पढ़ना और बदलना"
+
+#: app/blueprints/api_admin.py templates/api_access.html
+msgid "Read"
+msgstr "पढ़ना"
+
+#: app/blueprints/api_admin.py
+msgid "Give the token access to at least one tool."
+msgstr "टोकन को कम से कम एक टूल की अनुमति दें।"
+
+#: app/blueprints/api_admin.py
+msgid "That token was not found."
+msgstr "यह टोकन नहीं मिला।"
+
+#: app/blueprints/api_admin.py
+#, python-format
+msgid "Token %(old)s renamed to %(new)s. The token itself did not change."
+msgstr "टोकन %(old)s का नाम बदलकर %(new)s कर दिया गया। टोकन खुद नहीं बदला।"
+
+#: app/blueprints/api_admin.py
+#, python-format
+msgid "Token %(name)s deleted."
+msgstr "टोकन %(name)s हटा दिया गया।"
+
+#: app/blueprints/api_admin.py
+#, python-format
+msgid "Token %(name)s revoked. Anything that used it can no longer reach HomeHub."
+msgstr "टोकन %(name)s रद्द कर दिया गया। जो कुछ इसे इस्तेमाल करता था, वह अब HomeHub तक नहीं पहुंच सकता।"
+
 #: app/blueprints/auth.py
 msgid "This request came from another website and was blocked."
 msgstr "यह अनुरोध किसी दूसरी वेबसाइट से आया था, इसलिए इसे रोक दिया गया।"
@@ -50,20 +735,117 @@ msgstr "लॉग इन हो गया।"
 msgid "Invalid password"
 msgstr "गलत पासवर्ड"
 
-#: app/blueprints/auth.py
+#: app/blueprints/auth.py app/blueprints/backups.py
+#: templates/backup_restore.html
 #, python-format
 msgid "Too many attempts. Try again in %(num)s second."
 msgid_plural "Too many attempts. Try again in %(num)s seconds."
 msgstr[0] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
 msgstr[1] "बहुत ज़्यादा कोशिशें हो गईं। %(num)s सेकंड बाद फिर कोशिश करें।"
 
-#: app/blueprints/auth.py
+#: app/blueprints/auth.py app/blueprints/backups.py
 msgid "Incorrect admin password"
 msgstr "एडमिन पासवर्ड गलत है"
 
 #: app/blueprints/auth.py
 msgid "Logged out."
 msgstr "लॉग आउट हो गया।"
+
+#: app/blueprints/backups.py
+msgid "There is no database to back up yet."
+msgstr "अभी बैकअप लेने के लिए कोई डेटाबेस नहीं है।"
+
+#: app/blueprints/backups.py
+msgid "Not enough free disk space for this backup."
+msgstr "इस बैकअप के लिए डिस्क में पर्याप्त खाली जगह नहीं है।"
+
+#: app/blueprints/backups.py
+msgid "A backup or restore is already running. Wait for it to finish."
+msgstr "एक बैकअप या रीस्टोर पहले से चल रहा है। उसके पूरा होने तक रुकें।"
+
+#: app/blueprints/backups.py
+msgid "That file is not a zip file."
+msgstr "यह फ़ाइल ज़िप फ़ाइल नहीं है।"
+
+#: app/blueprints/backups.py
+msgid "This backup contains unsafe file paths and was rejected."
+msgstr "इस बैकअप में असुरक्षित फ़ाइल पाथ हैं, इसलिए इसे अस्वीकार कर दिया गया।"
+
+#: app/blueprints/backups.py
+msgid "Choose at least one part to restore."
+msgstr "वापस लाने के लिए कम से कम एक हिस्सा चुनें।"
+
+#: app/blueprints/backups.py
+msgid "This is not a valid HomeHub backup, or it is damaged."
+msgstr "यह HomeHub का सही बैकअप नहीं है, या यह खराब हो गया है।"
+
+#: app/blueprints/backups.py
+msgid "Database & settings"
+msgstr "डेटाबेस और सेटिंग"
+
+#: app/blueprints/backups.py
+msgid "Shared Cloud uploads"
+msgstr "साझा क्लाउड की फ़ाइलें"
+
+#: app/blueprints/backups.py
+msgid "PDFs"
+msgstr "पीडीएफ"
+
+#: app/blueprints/backups.py
+msgid "Downloaded media"
+msgstr "डाउनलोड किया गया मीडिया"
+
+#: app/blueprints/backups.py
+msgid "config.yml"
+msgstr "config.yml"
+
+#: app/blueprints/backups.py
+#, python-format
+msgid "Backups need an admin password. Set one on the server with %(command)s. Until then, use flask backup and flask restore on the server. See the README for details: %(url)s"
+msgstr "बैकअप के लिए एडमिन पासवर्ड ज़रूरी है। सर्वर पर %(command)s से पासवर्ड सेट करें। तब तक सर्वर पर flask backup और flask restore इस्तेमाल करें। ज़्यादा जानकारी के लिए README देखें: %(url)s"
+
+#: app/blueprints/backups.py
+msgid "Only admin can manage backups."
+msgstr "बैकअप सिर्फ़ एडमिन संभाल सकता है।"
+
+#: app/blueprints/backups.py
+#, python-format
+msgid "Backup %(name)s is ready."
+msgstr "बैकअप %(name)s तैयार है।"
+
+#: app/blueprints/backups.py
+msgid "Restore complete. Restart HomeHub now so it uses the restored data."
+msgstr "डेटा वापस आ गया। अब HomeHub को रीस्टार्ट करें ताकि वह वापस लाया गया डेटा इस्तेमाल करे।"
+
+#: app/blueprints/backups.py
+msgid "The config.yml from the backup could not be read."
+msgstr "बैकअप की config.yml पढ़ी नहीं जा सकी।"
+
+#: app/blueprints/backups.py
+msgid "That backup was not found."
+msgstr "वह बैकअप नहीं मिला।"
+
+#: app/blueprints/backups.py
+#, python-format
+msgid "Backup %(name)s deleted."
+msgstr "बैकअप %(name)s हटा दिया गया।"
+
+#: app/blueprints/backups.py
+msgid "Could not delete that backup."
+msgstr "वह बैकअप हटाया नहीं जा सका।"
+
+#: app/blueprints/backups.py app/blueprints/expense_import.py
+#: app/blueprints/uploads.py
+msgid "No file selected."
+msgstr "कोई फ़ाइल नहीं चुनी गई।"
+
+#: app/blueprints/backups.py
+msgid "Could not save the uploaded backup."
+msgstr "अपलोड किया गया बैकअप सेव नहीं हो सका।"
+
+#: app/blueprints/backups.py
+msgid "Restore cancelled. The uploaded file was removed from the server."
+msgstr "डेटा वापस लाना रद्द कर दिया गया। अपलोड की गई फ़ाइल सर्वर से हटा दी गई।"
 
 #: app/blueprints/chores.py
 msgid "Recurring chore end date cannot be before the start date."
@@ -90,6 +872,16 @@ msgid "Not allowed to delete recurring rule."
 msgstr "आपको दोहराने का नियम हटाने की अनुमति नहीं है।"
 
 #: app/blueprints/chores.py
+#, python-format
+msgid "%(chore)s is now a one-off chore. Its recurring schedule went to the trash."
+msgstr "%(chore)s अब एक बार का काम है। इसका दोहराने का शेड्यूल ट्रैश में भेज दिया गया।"
+
+#: app/blueprints/chores.py
+#, python-format
+msgid "Recurring chore %(chore)s moved to the trash."
+msgstr "दोहराया जाने वाला काम %(chore)s ट्रैश में भेज दिया गया।"
+
+#: app/blueprints/chores.py
 msgid "Not allowed to update chore."
 msgstr "आपको यह काम अपडेट करने की अनुमति नहीं है।"
 
@@ -114,31 +906,9 @@ msgid "Chore settings updated."
 msgstr "कामों की सेटिंग अपडेट हो गई।"
 
 #: app/blueprints/chores.py
-msgid "Recurring chore rule deleted."
-msgstr "दोहराने वाले काम का नियम हटा दिया गया।"
-
-#: app/blueprints/chores.py
-msgid "This recurring chore has ended."
-msgstr "यह दोहराने वाला काम खत्म हो चुका है।"
-
-#: app/blueprints/chores.py
 #, python-format
-msgid "%(chore)s is open again. Due on %(date)s."
-msgstr "%(chore)s फिर से बाकी है। नियत तारीख: %(date)s।"
-
-#: app/blueprints/chores.py
-#, python-format
-msgid "%(chore)s done. That was its last date."
-msgstr "%(chore)s पूरा हुआ। यह इसकी आखिरी तारीख थी।"
-
-#: app/blueprints/chores.py
-#, python-format
-msgid "%(chore)s done. Next due on %(date)s."
-msgstr "%(chore)s पूरा हुआ। अगली नियत तारीख: %(date)s।"
-
-#: app/blueprints/chores.py
-msgid "Chore deleted."
-msgstr "काम हटा दिया गया।"
+msgid "%(chore)s moved to the trash."
+msgstr "%(chore)s ट्रैश में भेज दिया गया।"
 
 #: app/blueprints/chores.py
 msgid "Not allowed to delete chore."
@@ -169,20 +939,12 @@ msgid "With these settings there are no dates left from today. Choose a later en
 msgstr "इन सेटिंग के साथ आज से आगे कोई तारीख नहीं बचती। आगे की कोई आखिरी तारीख चुनें।"
 
 #: app/blueprints/dashboard.py
-msgid "Title required"
-msgstr "शीर्षक ज़रूरी है"
-
-#: app/blueprints/dashboard.py
 msgid "Invalid date"
 msgstr "तारीख सही नहीं है"
 
 #: app/blueprints/dashboard.py
 msgid "No ids provided"
 msgstr "कोई आईडी नहीं दी गई"
-
-#: app/blueprints/dashboard.py
-msgid "Reminder is not in trash"
-msgstr "रिमाइंडर ट्रैश में नहीं है"
 
 #: app/blueprints/dashboard.py
 msgid "Date and title are required for reminders."
@@ -196,9 +958,11 @@ msgstr "तारीख सही नहीं है।"
 msgid "Reminder added."
 msgstr "रिमाइंडर जोड़ दिया गया।"
 
-#: app/blueprints/dashboard.py
-msgid "Reminder moved to trash."
-msgstr "रिमाइंडर ट्रैश में भेज दिया गया।"
+#: app/blueprints/dashboard.py app/blueprints/expenses.py
+#: app/blueprints/recipes.py
+#, python-format
+msgid "%(title)s moved to the trash."
+msgstr "%(title)s ट्रैश में भेज दिया गया।"
 
 #: app/blueprints/dashboard.py
 msgid "Not allowed to delete this reminder."
@@ -259,6 +1023,104 @@ msgstr "स्टेटस हटाने के लिए यूज़र स�
 msgid "Status removed."
 msgstr "स्टेटस हटा दिया गया।"
 
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "Date not recognised: \"%(value)s\"."
+msgstr "तारीख समझ नहीं आई: \"%(value)s\"।"
+
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "Not a number: \"%(value)s\"."
+msgstr "संख्या नहीं है: \"%(value)s\"।"
+
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "The split weight is not a number: \"%(value)s\"."
+msgstr "बंटवारे का हिस्सा संख्या नहीं है: \"%(value)s\"।"
+
+#: app/blueprints/expense_import.py
+msgid "The title is empty."
+msgstr "शीर्षक खाली है।"
+
+#: app/blueprints/expense_import.py
+msgid "No amount (for example a credit or a balance line)."
+msgstr "रकम नहीं है (जैसे जमा हुई रकम या बैलेंस वाली पंक्ति)।"
+
+#: app/blueprints/expense_import.py
+msgid "Choose who paid, below."
+msgstr "नीचे चुनें कि किसने दिया।"
+
+#: app/blueprints/expense_import.py
+msgid "A settlement needs exactly one person in the split column."
+msgstr "हिसाब चुकाने वाली एंट्री के बंटवारे वाले कॉलम में ठीक एक व्यक्ति होना चाहिए।"
+
+#: app/blueprints/expense_import.py
+msgid "That file could not be read. Check that it is a CSV file and try again."
+msgstr "यह फ़ाइल पढ़ी नहीं जा सकी। देख लें कि यह CSV फ़ाइल है और फिर से कोशिश करें।"
+
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "That file is larger than %(size)s MB. Split it into smaller files."
+msgstr "यह फ़ाइल %(size)s MB से बड़ी है। इसे छोटी फ़ाइलों में बांट लें।"
+
+#: app/blueprints/expense_import.py
+msgid "That file has no rows to import."
+msgstr "इस फ़ाइल में इंपोर्ट करने के लिए कोई पंक्ति नहीं है।"
+
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "That file has more than %(max)s rows. Split it into smaller files."
+msgstr "इस फ़ाइल में %(max)s से ज़्यादा पंक्तियां हैं। इसे छोटी फ़ाइलों में बांट लें।"
+
+#: app/blueprints/expense_import.py
+msgid "The import has expired. Upload the file again."
+msgstr "इंपोर्ट की समय-सीमा खत्म हो गई। फ़ाइल फिर से अपलोड करें।"
+
+#: app/blueprints/expense_import.py
+msgid "Choose who you are in the user menu before importing."
+msgstr "इंपोर्ट करने से पहले यूज़र मेन्यू में चुनें कि आप कौन हैं।"
+
+#: app/blueprints/expense_import.py
+msgid "No rows selected to import."
+msgstr "इंपोर्ट के लिए कोई पंक्ति नहीं चुनी गई।"
+
+#: app/blueprints/expense_import.py
+#, python-format
+msgid "%(num)s expense imported."
+msgid_plural "%(num)s expenses imported."
+msgstr[0] "%(num)s खर्च इंपोर्ट हुआ।"
+msgstr[1] "%(num)s खर्च इंपोर्ट हुए।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(title)s for %(date)s is already there again (added back, or billed by the rule it was split into), so this copy cannot be restored. Delete it for good instead."
+msgstr "%(date)s का %(title)s फिर से मौजूद है (वापस जोड़ा गया, या उस नियम ने बिल किया जिसमें इसे बांटा गया), इसलिए यह कॉपी वापस नहीं लाई जा सकती। इसके बजाय इसे हमेशा के लिए हटा दें।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Its recurring rule %(title)s is in the trash too, and only %(name)s or the admin can restore it. Ask them to restore the rule first; then this day can be restored."
+msgstr "इसका दोहराने का नियम %(title)s भी ट्रैश में है, और उसे सिर्फ़ %(name)s या एडमिन वापस ला सकते हैं। उनसे पहले नियम वापस लाने को कहें; फिर यह दिन वापस लाया जा सकता है।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Its recurring rule %(title)s no longer exists, so it was restored as a one-off expense."
+msgstr "इसका दोहराने का नियम %(title)s अब मौजूद नहीं है, इसलिए इसे एक बार के खर्च के रूप में वापस लाया गया।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "Its recurring rule %(title)s was restored too."
+msgstr "इसका दोहराने का नियम %(title)s भी वापस लाया गया।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(title)s for %(date)s is no longer part of its recurring rule, which was changed after the day was deleted. Delete it for good, or add the day on the Expenses page if it is still needed."
+msgstr "%(date)s का %(title)s अब अपने दोहराने के नियम का हिस्सा नहीं है, क्योंकि दिन हटाए जाने के बाद नियम बदला गया था। इसे हमेशा के लिए हटा दें, या ज़रूरत हो तो खर्च पेज पर यह दिन फिर से जोड़ें।"
+
+#: app/blueprints/expenses.py
+#, python-format
+msgid "%(title)s for %(date)s was added back since it was deleted, so this copy cannot be restored. Delete it for good instead."
+msgstr "%(date)s का %(title)s हटाए जाने के बाद फिर से जोड़ा जा चुका है, इसलिए यह कॉपी वापस नहीं लाई जा सकती। इसके बजाय इसे हमेशा के लिए हटा दें।"
+
 #: app/blueprints/expenses.py static/js/pages/expenses_recurring.js
 msgid "Unit price must be greater than zero."
 msgstr "प्रति यूनिट कीमत शून्य से ज़्यादा होनी चाहिए।"
@@ -289,10 +1151,6 @@ msgstr "प्रतिशत का जोड़ %(entered)s%% है, 100%% �
 #: app/blueprints/expenses.py
 msgid "Split amounts must add up to the expense amount."
 msgstr "बंटवारे की रकमों का जोड़ खर्च की रकम के बराबर होना चाहिए।"
-
-#: app/blueprints/expenses.py
-msgid "Invalid amount."
-msgstr "रकम सही नहीं है।"
 
 #: app/blueprints/expenses.py
 msgid "Recurring expense added."
@@ -404,12 +1262,12 @@ msgid "Not allowed to delete rule."
 msgstr "आपको यह नियम हटाने की अनुमति नहीं है।"
 
 #: app/blueprints/expenses.py
-msgid "Recurring rule deleted. Linked generated entries deleted."
-msgstr "दोहराने का नियम हटा दिया गया। उससे बनी एंट्री भी हटा दी गईं।"
+msgid "Recurring rule moved to the trash with its generated entries."
+msgstr "दोहराने का नियम अपनी बनाई गई एंट्री के साथ ट्रैश में भेज दिया गया।"
 
 #: app/blueprints/expenses.py
-msgid "Recurring rule deleted. Linked generated entries kept as history."
-msgstr "दोहराने का नियम हटा दिया गया। उससे बनी एंट्री रिकॉर्ड के तौर पर रखी गई हैं।"
+msgid "Recurring rule moved to the trash. Its generated entries are kept as history."
+msgstr "दोहराने का नियम ट्रैश में भेज दिया गया। इसकी बनाई गई एंट्री इतिहास के तौर पर रखी गई हैं।"
 
 #: app/blueprints/expenses.py
 msgid "Only admin can update settings."
@@ -424,12 +1282,22 @@ msgid "Failed to save settings."
 msgstr "सेटिंग सेव नहीं हो सकीं।"
 
 #: app/blueprints/expenses.py
-msgid "Not allowed to delete entry."
-msgstr "आपको यह एंट्री हटाने की अनुमति नहीं है।"
+#, python-format
+msgid "Invalid budget for %(name)s."
+msgstr "%(name)s का बजट सही नहीं है।"
+
+#: app/blueprints/expenses.py static/js/pages/expense_charts.js
+#: templates/expenses_recurring.html templates/index.html
+msgid "Overall"
+msgstr "कुल"
 
 #: app/blueprints/expenses.py
-msgid "Expense deleted."
-msgstr "खर्च हटा दिया गया।"
+msgid "Budgets saved."
+msgstr "बजट सेव हो गए।"
+
+#: app/blueprints/expenses.py
+msgid "Not allowed to delete entry."
+msgstr "आपको यह एंट्री हटाने की अनुमति नहीं है।"
 
 #: app/blueprints/expenses.py
 msgid "Not allowed to edit entry."
@@ -444,10 +1312,6 @@ msgid "Not allowed to change entry."
 msgstr "आपको यह एंट्री बदलने की अनुमति नहीं है।"
 
 #: app/blueprints/expenses.py
-msgid "Only recurring days can be skipped."
-msgstr "सिर्फ़ दोहराने वाले दिन छोड़े जा सकते हैं।"
-
-#: app/blueprints/expenses.py
 msgid "Day skipped."
 msgstr "दिन छोड़ दिया गया।"
 
@@ -458,10 +1322,6 @@ msgstr "दिन वापस जोड़ दिया गया।"
 #: app/blueprints/expenses.py
 msgid "Not allowed to restore this day."
 msgstr "आपको यह दिन वापस जोड़ने की अनुमति नहीं है।"
-
-#: app/blueprints/expenses.py
-msgid "That day is not part of this recurring rule."
-msgstr "वह दिन इस दोहराने के नियम में नहीं आता।"
 
 #: app/blueprints/expenses.py
 msgid "That day is already there."
@@ -490,22 +1350,39 @@ msgstr "कोई एंट्री नहीं चुनी गई।"
 
 #: app/blueprints/expenses.py
 #, python-format
-msgid "%(num)s expense deleted."
-msgid_plural "%(num)s expenses deleted."
-msgstr[0] "%(num)s खर्च हटा दिया गया।"
-msgstr[1] "%(num)s खर्च हटा दिए गए।"
+msgid "%(num)s expense moved to the trash."
+msgid_plural "%(num)s expenses moved to the trash."
+msgstr[0] "%(num)s खर्च ट्रैश में भेजा गया।"
+msgstr[1] "%(num)s खर्च ट्रैश में भेजे गए।"
 
 #: app/blueprints/expenses.py
 msgid "Invalid month parameter. Must be an integer between 1 and 12."
 msgstr "महीना सही नहीं है। यह 1 से 12 के बीच की संख्या होनी चाहिए।"
+
+#: app/blueprints/expenses.py
+msgid "Choose either a month or a start and end date, not both."
+msgstr "या तो महीना चुनें या शुरू और समाप्ति की तारीख, दोनों एक साथ नहीं।"
+
+#: app/blueprints/expenses.py
+msgid "Invalid date range. Use start and end dates like 2026-10-01."
+msgstr "तारीखें सही नहीं हैं। शुरू और समाप्ति की तारीख 2026-10-01 जैसी लिखें।"
+
+#: app/blueprints/expenses.py
+msgid "The end date is before the start date."
+msgstr "समाप्ति की तारीख, शुरू की तारीख से पहले है।"
+
+#: app/blueprints/expenses.py
+msgid "Invalid month. Use a month like 2026-10."
+msgstr "महीना सही नहीं है। महीना 2026-10 जैसा लिखें।"
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 msgid "Item added."
 msgstr "आइटम जोड़ दिया गया।"
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
-msgid "Item deleted."
-msgstr "आइटम हटा दिया गया।"
+#, python-format
+msgid "%(item)s moved to the trash."
+msgstr "%(item)s ट्रैश में भेज दिया गया।"
 
 #: app/blueprints/expiry.py app/blueprints/shopping.py
 msgid "Not allowed to delete item."
@@ -560,12 +1437,8 @@ msgid "Not allowed to edit note."
 msgstr "आपको यह नोट संपादित करने की अनुमति नहीं है।"
 
 #: app/blueprints/notes.py
-msgid "Note added."
-msgstr "नोट जोड़ दिया गया।"
-
-#: app/blueprints/notes.py
-msgid "Note deleted."
-msgstr "नोट हटा दिया गया।"
+msgid "Note moved to the trash."
+msgstr "नोट ट्रैश में भेज दिया गया।"
 
 #: app/blueprints/notes.py
 msgid "Not allowed to delete note."
@@ -584,14 +1457,6 @@ msgid "Not allowed to delete QR code."
 msgstr "आपको यह क्यूआर कोड हटाने की अनुमति नहीं है।"
 
 #: app/blueprints/recipes.py
-msgid "Invalid link URL."
-msgstr "लिंक का यूआरएल सही नहीं है।"
-
-#: app/blueprints/recipes.py static/js/pages/recipes.js
-msgid "Please add ingredients or instructions (or both)."
-msgstr "कृपया सामग्री या बनाने की विधि (या दोनों) लिखें।"
-
-#: app/blueprints/recipes.py
 msgid "Recipe updated."
 msgstr "व्यंजन अपडेट हो गया।"
 
@@ -604,8 +1469,8 @@ msgid "Not allowed to edit recipe."
 msgstr "आपको यह व्यंजन संपादित करने की अनुमति नहीं है।"
 
 #: app/blueprints/recipes.py
-msgid "Recipe deleted."
-msgstr "व्यंजन हटा दिया गया।"
+msgid "Not allowed to delete recipe."
+msgstr "यह व्यंजन हटाने की अनुमति नहीं है।"
 
 #: app/blueprints/shortener.py
 msgid "Please enter a valid http(s) URL."
@@ -635,16 +1500,74 @@ msgstr[0] "%(num)s फ़ाइल अपलोड हो गई।"
 msgstr[1] "%(num)s फ़ाइलें अपलोड हो गईं।"
 
 #: app/blueprints/uploads.py
-msgid "No file selected."
-msgstr "कोई फ़ाइल नहीं चुनी गई।"
-
-#: app/blueprints/uploads.py
 msgid "File deleted."
 msgstr "फ़ाइल हटा दी गई।"
 
 #: app/blueprints/uploads.py
 msgid "Not allowed to delete file."
 msgstr "आपको यह फ़ाइल हटाने की अनुमति नहीं है।"
+
+#: app/trash.py templates/base.html templates/notes.html
+msgid "Shared Notes"
+msgstr "साझा नोट्स"
+
+#: app/trash.py templates/base.html templates/shopping.html
+msgid "Shopping List"
+msgstr "शॉपिंग लिस्ट"
+
+#: app/trash.py templates/base.html
+msgid "Calendar"
+msgstr "कैलेंडर"
+
+#: app/trash.py templates/base.html
+msgid "To-Do/Chores"
+msgstr "टू-डू/घर के काम"
+
+#: app/trash.py templates/base.html templates/recipes.html
+msgid "Recipe Book"
+msgstr "व्यंजन-पुस्तिका"
+
+#: app/trash.py templates/base.html templates/expiry.html
+msgid "Expiry Tracker"
+msgstr "एक्सपायरी ट्रैकर"
+
+#: app/trash.py templates/base.html templates/expenses.html
+msgid "Expense Tracker"
+msgstr "खर्च ट्रैकर"
+
+#: app/trash.py app/undo.py
+msgid "That is no longer in the trash."
+msgstr "यह अब ट्रैश में नहीं है।"
+
+#: app/trash.py
+#, python-format
+msgid "Not allowed to restore %(name)s."
+msgstr "%(name)s को वापस लाने की अनुमति नहीं है।"
+
+#: app/trash.py
+#, python-format
+msgid "Could not restore %(name)s."
+msgstr "%(name)s को वापस नहीं लाया जा सका।"
+
+#: app/trash.py
+#, python-format
+msgid "%(name)s restored."
+msgstr "%(name)s वापस लाया गया।"
+
+#: app/trash.py
+#, python-format
+msgid "Not allowed to delete %(name)s."
+msgstr "%(name)s को हटाने की अनुमति नहीं है।"
+
+#: app/trash.py
+#, python-format
+msgid "%(name)s deleted for good."
+msgstr "%(name)s हमेशा के लिए हटा दिया गया।"
+
+#: app/api/expenses.py app/api/household.py app/blueprints/chores.py
+#: app/blueprints/expenses.py app/undo.py
+msgid "That was already deleted."
+msgstr "यह पहले ही हटाया जा चुका है।"
 
 #: app/undo.py
 msgid "It is too late to undo that."
@@ -657,6 +1580,103 @@ msgstr "यह बदलाव वापस नहीं लिया जा स
 #: app/undo.py
 msgid "Change undone."
 msgstr "बदलाव वापस ले लिया गया।"
+
+#: app/weather.py static/js/weather.js
+msgctxt "weather"
+msgid "Clear"
+msgstr "साफ़"
+
+#: app/weather.py static/js/weather.js
+msgid "Mainly Clear"
+msgstr "ज़्यादातर साफ़"
+
+#: app/weather.py static/js/weather.js
+msgid "Partly Cloudy"
+msgstr "आंशिक बादल"
+
+#: app/weather.py static/js/weather.js
+msgid "Overcast"
+msgstr "घने बादल"
+
+#: app/weather.py static/js/weather.js
+msgid "Fog"
+msgstr "कोहरा"
+
+#: app/weather.py static/js/weather.js
+msgid "Freezing Fog"
+msgstr "जमा देने वाला कोहरा"
+
+#: app/weather.py static/js/weather.js
+msgid "Light Drizzle"
+msgstr "हल्की बूंदाबांदी"
+
+#: app/weather.py static/js/weather.js
+msgid "Drizzle"
+msgstr "बूंदाबांदी"
+
+#: app/weather.py static/js/weather.js
+msgid "Heavy Drizzle"
+msgstr "तेज़ बूंदाबांदी"
+
+#: app/weather.py static/js/weather.js
+msgid "Light Rain"
+msgstr "हल्की बारिश"
+
+#: app/weather.py static/js/weather.js
+msgid "Rain"
+msgstr "बारिश"
+
+#: app/weather.py static/js/weather.js
+msgid "Heavy Rain"
+msgstr "तेज़ बारिश"
+
+#: app/weather.py static/js/weather.js
+msgid "Light Snow"
+msgstr "हल्की बर्फ़बारी"
+
+#: app/weather.py static/js/weather.js
+msgid "Snow"
+msgstr "बर्फ़बारी"
+
+#: app/weather.py static/js/weather.js
+msgid "Heavy Snow"
+msgstr "भारी बर्फ़बारी"
+
+#: app/weather.py static/js/weather.js
+msgid "Snow Grains"
+msgstr "बर्फ़ के दाने"
+
+#: app/weather.py static/js/weather.js
+msgid "Light Showers"
+msgstr "हल्की बौछारें"
+
+#: app/weather.py static/js/weather.js
+msgid "Showers"
+msgstr "बौछारें"
+
+#: app/weather.py static/js/weather.js
+msgid "Heavy Showers"
+msgstr "तेज़ बौछारें"
+
+#: app/weather.py static/js/weather.js
+msgid "Snow Showers"
+msgstr "बर्फ़ की बौछारें"
+
+#: app/weather.py static/js/weather.js
+msgid "Heavy Snow Showers"
+msgstr "बर्फ़ की तेज़ बौछारें"
+
+#: app/weather.py static/js/weather.js
+msgid "Thunderstorm"
+msgstr "आंधी-तूफ़ान"
+
+#: app/weather.py static/js/weather.js
+msgid "Thunderstorm + Hail"
+msgstr "आंधी-तूफ़ान और ओले"
+
+#: app/weather.py static/js/weather.js templates/index.html
+msgid "Unknown"
+msgstr "पता नहीं"
 
 #: static/js/base/app.js static/js/pages/home/reminders.js
 msgid "Undo"
@@ -683,10 +1703,10 @@ msgstr "साइडबार छोटा करें"
 msgid "Welcome, {name}! — {date}"
 msgstr "आपका स्वागत है, {name}! — {date}"
 
-#: static/js/base/ui.js static/js/pages/shopping.js templates/base.html
-#: templates/chores.html templates/expenses.html
-#: templates/expenses_recurring.html templates/index.html templates/notes.html
-#: templates/recipes.html
+#: static/js/base/ui.js static/js/pages/shopping.js
+#: templates/backup_restore.html templates/base.html templates/chores.html
+#: templates/expenses.html templates/expenses_recurring.html
+#: templates/index.html templates/notes.html templates/recipes.html
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -769,6 +1789,41 @@ msgstr "अगला साल"
 msgid "This month"
 msgstr "यह महीना"
 
+#: static/js/pages/api_access.js
+msgid "Copied"
+msgstr "कॉपी हो गया"
+
+#: static/js/pages/api_access.js
+msgid "Select the text and copy it."
+msgstr "टेक्स्ट चुनें और कॉपी करें।"
+
+#: static/js/pages/api_access.js
+msgid "Rename token"
+msgstr "टोकन का नाम बदलें"
+
+#: static/js/pages/api_access.js
+#, python-brace-format
+msgid "Give {name} a new name. The token itself and its access stay the same."
+msgstr "{name} को नया नाम दें। टोकन और उसकी अनुमति वही रहेंगी।"
+
+#: static/js/pages/api_access.js
+msgid "New name"
+msgstr "नया नाम"
+
+#: static/js/pages/api_access.js templates/api_access.html
+msgid "Rename"
+msgstr "नाम बदलें"
+
+#: static/js/pages/api_access.js
+#, python-brace-format
+msgid "The name can be at most {num} characters."
+msgstr "नाम ज़्यादा से ज़्यादा {num} अक्षरों का हो सकता है।"
+
+#: static/js/pages/backups.js
+#, python-brace-format
+msgid "{done} of {total}"
+msgstr "{total} में से {done}"
+
 #: static/js/pages/chores.js
 msgid "Recurring chore ends in the past. Choose a future end date."
 msgstr "दोहराने वाले काम की समाप्ति की तारीख बीत चुकी है। आगे की कोई तारीख चुनें।"
@@ -795,10 +1850,95 @@ msgstr "सुझाव छिपाएं: {item}"
 msgid "Hide"
 msgstr "छिपाएं"
 
-#: static/js/pages/expenses.js
+#: static/js/pages/expense_charts.js
+msgid "Show as table"
+msgstr "टेबल के रूप में देखें"
+
+#: static/js/pages/expense_charts.js static/js/pages/expenses.js
+msgid "No spending this month."
+msgstr "इस महीने कोई खर्च नहीं हुआ।"
+
+#: static/js/pages/expense_charts.js
+msgid "Other"
+msgstr "अन्य"
+
+#: static/js/pages/expense_charts.js
+msgid "Uncategorised"
+msgstr "बिना श्रेणी"
+
+#: static/js/pages/expense_charts.js templates/expenses.html
+msgid "Spending by category"
+msgstr "श्रेणी के हिसाब से खर्च"
+
+#: static/js/pages/expense_charts.js static/js/pages/expenses.js
+#: templates/expenses_import.html
+msgid "Amount"
+msgstr "रकम"
+
+#: static/js/pages/expense_charts.js templates/expenses.html
+#: templates/expenses_import.html templates/expenses_recurring.html
+#: templates/index.html
+msgid "Category"
+msgstr "श्रेणी"
+
+#: static/js/pages/expense_charts.js
+msgid "Paid"
+msgstr "दिया"
+
+#: static/js/pages/expense_charts.js
+msgid "Share after splits"
+msgstr "बंटवारे के बाद हिस्सा"
+
+#: static/js/pages/expense_charts.js
 #, python-brace-format
-msgid "My share after splits: {amount}"
-msgstr "बंटवारे के बाद मेरा हिस्सा: {amount}"
+msgid "{name}: paid {paid}, share {share}"
+msgstr "{name}: दिया {paid}, हिस्सा {share}"
+
+#: static/js/pages/expense_charts.js templates/expenses.html
+msgid "Paid and share by person"
+msgstr "हर व्यक्ति ने कितना दिया और उसका हिस्सा"
+
+#: static/js/pages/expense_charts.js
+msgid "Person"
+msgstr "व्यक्ति"
+
+#: static/js/pages/expense_charts.js
+msgid "today"
+msgstr "आज"
+
+#: static/js/pages/expense_charts.js
+#, python-brace-format
+msgid "Daily budget: {amount}"
+msgstr "रोज़ का बजट: {amount}"
+
+#: static/js/pages/expense_charts.js
+#, python-brace-format
+msgid "Highest day: {amount}"
+msgstr "सबसे ज़्यादा खर्च वाला दिन: {amount}"
+
+#: static/js/pages/expense_charts.js templates/expenses.html
+msgid "Spending by day"
+msgstr "दिन के हिसाब से खर्च"
+
+#: static/js/pages/expense_charts.js templates/expenses.html
+#: templates/expenses_import.html
+msgid "Date"
+msgstr "तारीख"
+
+#: static/js/pages/expense_charts.js
+#, python-brace-format
+msgid "{amount} over budget"
+msgstr "बजट से {amount} ज़्यादा"
+
+#: static/js/pages/expense_charts.js
+#, python-brace-format
+msgid "{amount} left"
+msgstr "{amount} बाकी"
+
+#: static/js/pages/expense_charts.js
+#, python-brace-format
+msgid "{spent} of {budget}"
+msgstr "{budget} में से {spent}"
 
 #: static/js/pages/expenses.js
 msgid "No entries this month."
@@ -847,6 +1987,11 @@ msgid "Pick a day on the calendar to view or add expenses."
 msgstr "खर्च देखने या जोड़ने के लिए कैलेंडर में कोई दिन चुनें।"
 
 #: static/js/pages/expenses.js
+#, python-brace-format
+msgid "Added by {name}"
+msgstr "{name} ने जोड़ा"
+
+#: static/js/pages/expenses.js
 msgid "skipped"
 msgstr "छोड़ा गया"
 
@@ -862,7 +2007,8 @@ msgstr "बंटवारा:"
 msgid "Skip day"
 msgstr "यह दिन छोड़ें"
 
-#: static/js/pages/expenses.js static/js/pages/home/reminders.js
+#: static/js/pages/expenses.js templates/backup_restore.html
+#: templates/backups.html templates/trash.html
 msgid "Restore"
 msgstr "वापस लाएं"
 
@@ -929,10 +2075,6 @@ msgid "paid {paid} · share {share}"
 msgstr "दिए {paid} · हिस्सा {share}"
 
 #: static/js/pages/expenses.js
-msgid "No spending this month."
-msgstr "इस महीने कोई खर्च नहीं हुआ।"
-
-#: static/js/pages/expenses.js
 msgid "Record payment"
 msgstr "भुगतान दर्ज करें"
 
@@ -940,10 +2082,6 @@ msgstr "भुगतान दर्ज करें"
 #, python-brace-format
 msgid "Record a payment from {from} to {to}."
 msgstr "{from} से {to} को किया गया भुगतान दर्ज करें।"
-
-#: static/js/pages/expenses.js
-msgid "Amount"
-msgstr "रकम"
 
 #: static/js/pages/expenses.js
 msgid "Enter an amount greater than zero."
@@ -988,22 +2126,6 @@ msgstr "क्या यह दोहराने का नियम हटा 
 msgid "Delete Rule"
 msgstr "नियम हटाएं"
 
-#: static/js/pages/home/presence.js templates/index.html
-msgid "Home"
-msgstr "घर पर"
-
-#: static/js/pages/home/presence.js templates/index.html
-msgid "Away"
-msgstr "घर से दूर"
-
-#: static/js/pages/home/presence.js templates/index.html
-msgid "Out"
-msgstr "बाहर"
-
-#: static/js/pages/home/presence.js templates/index.html
-msgid "Traveling"
-msgstr "यात्रा पर"
-
 #: static/js/pages/home/presence.js
 msgid "Status cleared"
 msgstr "स्टेटस हटा दिया गया"
@@ -1045,12 +2167,23 @@ msgid "(No category)"
 msgstr "(कोई श्रेणी नहीं)"
 
 #: static/js/pages/home/reminders.js
+msgid "Moved to the trash."
+msgstr "ट्रैश में भेज दिया गया।"
+
+#: static/js/pages/home/reminders.js
 msgid "Deleted"
 msgstr "हटा दिया गया"
 
 #: static/js/pages/home/reminders.js
 msgid "Delete failed"
 msgstr "हटाया नहीं जा सका"
+
+#: static/js/pages/home/reminders.js
+#, python-brace-format
+msgid "{count} reminder moved to the trash."
+msgid_plural "{count} reminders moved to the trash."
+msgstr[0] "{count} रिमाइंडर ट्रैश में भेजा गया।"
+msgstr[1] "{count} रिमाइंडर ट्रैश में भेजे गए।"
 
 #: static/js/pages/home/reminders.js
 #, python-brace-format
@@ -1326,43 +2459,11 @@ msgid "All: {count}"
 msgstr "सभी: {count}"
 
 #: static/js/pages/home/reminders.js
-msgid "Deleted (undo available)"
-msgstr "हटा दिया गया (वापस लिया जा सकता है)"
-
-#: static/js/pages/home/reminders.js
-msgid "Undo delete"
-msgstr "हटाना वापस लें"
-
-#: static/js/pages/home/reminders.js
 #, python-brace-format
 msgid "Move {count} selected reminder to the trash?"
 msgid_plural "Move {count} selected reminders to the trash?"
 msgstr[0] "क्या चुना गया {count} रिमाइंडर ट्रैश में भेज दें?"
 msgstr[1] "क्या चुने गए {count} रिमाइंडर ट्रैश में भेज दें?"
-
-#: static/js/pages/home/reminders.js
-msgid "Loading trash…"
-msgstr "ट्रैश लोड हो रहा है…"
-
-#: static/js/pages/home/reminders.js
-msgid "Failed to load trash."
-msgstr "ट्रैश लोड नहीं हो सका।"
-
-#: static/js/pages/home/reminders.js
-msgid "Recycle bin is empty. Items auto-purge after 7 days."
-msgstr "रीसायकल बिन खाली है। आइटम 7 दिन बाद अपने आप हट जाते हैं।"
-
-#: static/js/pages/home/reminders.js
-msgid "Recycle Bin — items auto-purge after 7 days"
-msgstr "रीसायकल बिन — आइटम 7 दिन बाद अपने आप हट जाते हैं"
-
-#: static/js/pages/home/reminders.js
-msgid "Restored"
-msgstr "वापस लाया गया"
-
-#: static/js/pages/home/reminders.js
-msgid "Failed"
-msgstr "नहीं हो सका"
 
 #: static/js/pages/home/reminders.js
 msgid "Upcoming (next 7 days)"
@@ -1394,8 +2495,8 @@ msgstr "{name} को नए टैब में देखें"
 msgid "Preview"
 msgstr "देखें"
 
-#: static/js/pages/media.js templates/media.html templates/pdfs.html
-#: templates/qr.html templates/upload.html
+#: static/js/pages/media.js templates/backups.html templates/media.html
+#: templates/pdfs.html templates/qr.html templates/upload.html
 msgid "Download"
 msgstr "डाउनलोड"
 
@@ -1419,7 +2520,8 @@ msgstr "यहां लिखें..."
 msgid "Edit Item"
 msgstr "आइटम संपादित करें"
 
-#: static/js/pages/shopping.js templates/shopping.html
+#: static/js/pages/shopping.js templates/api_activity.html
+#: templates/shopping.html
 msgid "Item"
 msgstr "आइटम"
 
@@ -1458,7 +2560,8 @@ msgid "Add"
 msgstr "जोड़ें"
 
 #: static/js/base/app.js static/js/pages/expenses.js
-#: static/js/pages/home/reminders.js static/js/tags.js templates/chores.html
+#: static/js/pages/home/reminders.js static/js/tags.js
+#: templates/api_access.html templates/backups.html templates/chores.html
 #: templates/expiry.html templates/media.html templates/notes.html
 #: templates/pdfs.html templates/qr.html templates/recipes.html
 #: templates/shopping.html templates/shorten.html templates/upload.html
@@ -1469,103 +2572,6 @@ msgstr "हटाएं"
 #, python-brace-format
 msgid "Delete tag \"{tag}\"? This removes it from suggestions (items keep their tags)."
 msgstr "क्या टैग \"{tag}\" हटा दें? यह सिर्फ़ सुझावों से हटेगा (आइटम पर लगे टैग बने रहेंगे)।"
-
-#: static/js/weather.js
-msgctxt "weather"
-msgid "Clear"
-msgstr "साफ़"
-
-#: static/js/weather.js
-msgid "Mainly Clear"
-msgstr "ज़्यादातर साफ़"
-
-#: static/js/weather.js
-msgid "Partly Cloudy"
-msgstr "आंशिक बादल"
-
-#: static/js/weather.js
-msgid "Overcast"
-msgstr "घने बादल"
-
-#: static/js/weather.js
-msgid "Fog"
-msgstr "कोहरा"
-
-#: static/js/weather.js
-msgid "Freezing Fog"
-msgstr "जमा देने वाला कोहरा"
-
-#: static/js/weather.js
-msgid "Light Drizzle"
-msgstr "हल्की बूंदाबांदी"
-
-#: static/js/weather.js
-msgid "Drizzle"
-msgstr "बूंदाबांदी"
-
-#: static/js/weather.js
-msgid "Heavy Drizzle"
-msgstr "तेज़ बूंदाबांदी"
-
-#: static/js/weather.js
-msgid "Light Rain"
-msgstr "हल्की बारिश"
-
-#: static/js/weather.js
-msgid "Rain"
-msgstr "बारिश"
-
-#: static/js/weather.js
-msgid "Heavy Rain"
-msgstr "तेज़ बारिश"
-
-#: static/js/weather.js
-msgid "Light Snow"
-msgstr "हल्की बर्फ़बारी"
-
-#: static/js/weather.js
-msgid "Snow"
-msgstr "बर्फ़बारी"
-
-#: static/js/weather.js
-msgid "Heavy Snow"
-msgstr "भारी बर्फ़बारी"
-
-#: static/js/weather.js
-msgid "Snow Grains"
-msgstr "बर्फ़ के दाने"
-
-#: static/js/weather.js
-msgid "Light Showers"
-msgstr "हल्की बौछारें"
-
-#: static/js/weather.js
-msgid "Showers"
-msgstr "बौछारें"
-
-#: static/js/weather.js
-msgid "Heavy Showers"
-msgstr "तेज़ बौछारें"
-
-#: static/js/weather.js
-msgid "Snow Showers"
-msgstr "बर्फ़ की बौछारें"
-
-#: static/js/weather.js
-msgid "Heavy Snow Showers"
-msgstr "बर्फ़ की तेज़ बौछारें"
-
-#: static/js/weather.js
-msgid "Thunderstorm"
-msgstr "आंधी-तूफ़ान"
-
-#: static/js/weather.js
-msgid "Thunderstorm + Hail"
-msgstr "आंधी-तूफ़ान और ओले"
-
-#: static/js/weather.js templates/index.html
-msgid "Unknown"
-msgstr "पता नहीं"
 
 #: static/js/weather.js
 msgid "Invalid weather data received"
@@ -1663,7 +2669,7 @@ msgstr "आपकी लोकेशन नहीं मिल सकी। क�
 msgid "Geolocation is not available in this context. This may be because the site is not served over HTTPS, or your browser does not support it. Please configure coordinates in config.yml"
 msgstr "यहां लोकेशन की सुविधा उपलब्ध नहीं है। हो सकता है कि साइट HTTPS पर न चल रही हो या आपका ब्राउज़र इसे सपोर्ट न करता हो। कृपया config.yml में निर्देशांक सेट करें"
 
-#: templates/_expense_split.html
+#: templates/_expense_split.html templates/expenses_import.html
 msgid "Split with"
 msgstr "किनके बीच बांटें"
 
@@ -1692,6 +2698,478 @@ msgstr "रकम के हिसाब से"
 msgid "%(name)s split value"
 msgstr "%(name)s के बंटवारे की वैल्यू"
 
+#: templates/_trash_link.html templates/base.html templates/index.html
+#: templates/trash.html
+msgid "Trash"
+msgstr "ट्रैश"
+
+#: templates/api_access.html
+msgid "No access"
+msgstr "अनुमति नहीं"
+
+#: templates/api_access.html templates/api_access_locked.html
+#: templates/api_activity.html templates/base.html templates/index.html
+msgid "API access"
+msgstr "API एक्सेस"
+
+#: templates/api_access.html
+msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use HomeHub. The API is off until you create a token."
+msgstr "टोकन से Home Assistant, फ़ोन शॉर्टकट, स्क्रिप्ट और AI असिस्टेंट HomeHub इस्तेमाल कर सकते हैं। जब तक आप टोकन नहीं बनाते, API बंद रहता है।"
+
+#: templates/api_access.html
+#, python-format
+msgid "New token for %(name)s"
+msgstr "%(name)s के लिए नया टोकन"
+
+#: templates/api_access.html
+msgid "Copy this token now. HomeHub keeps only a fingerprint of it and cannot show it again."
+msgstr "यह टोकन अभी कॉपी कर लें। HomeHub इसकी सिर्फ़ एक पहचान (फ़िंगरप्रिंट) रखता है और इसे दोबारा नहीं दिखा सकता।"
+
+#: templates/api_access.html
+msgid "Token"
+msgstr "टोकन"
+
+#: templates/api_access.html
+msgid "Copy"
+msgstr "कॉपी करें"
+
+#: templates/api_access.html
+msgid "Try it:"
+msgstr "आज़माएं:"
+
+#: templates/api_access.html
+msgid "Copy the example"
+msgstr "उदाहरण कॉपी करें"
+
+#: templates/api_access.html
+msgid "Keep it secret: anyone with this token can use what it gives access to. If it leaks, regenerate or revoke it below."
+msgstr "इसे गुप्त रखें: जिसके पास यह टोकन है, वह इसकी अनुमति वाली हर चीज़ इस्तेमाल कर सकता है। अगर यह लीक हो जाए, तो नीचे से इसे नया बनाएं या रद्द करें।"
+
+#: templates/api_access.html
+msgid "Create a token"
+msgstr "टोकन बनाएं"
+
+#: templates/api_access.html
+msgid "Name"
+msgstr "नाम"
+
+#: templates/api_access.html
+msgid "For example Home Assistant or Hermes"
+msgstr "जैसे Home Assistant या Hermes"
+
+#: templates/api_access.html
+#, python-format
+msgid "Things this token adds without acting as a family member show this name as who added them. Up to %(num)s characters; it cannot be the name of a family member, the admin or another token."
+msgstr "परिवार के किसी सदस्य की ओर से काम किए बिना यह टोकन जो कुछ जोड़ता है, उसमें जोड़ने वाले के रूप में यही नाम दिखता है। ज़्यादा से ज़्यादा %(num)s अक्षर; यह परिवार के किसी सदस्य, एडमिन या किसी दूसरे टोकन का नाम नहीं हो सकता।"
+
+#: templates/api_access.html
+msgid "Start from a preset"
+msgstr "किसी तैयार सेटिंग से शुरू करें"
+
+#: templates/api_access.html
+msgid "Read everything"
+msgstr "सब कुछ पढ़ना"
+
+#: templates/api_access.html
+msgid "Home automation"
+msgstr "होम ऑटोमेशन"
+
+#: templates/api_access.html
+msgid "AI assistant"
+msgstr "AI असिस्टेंट"
+
+#: templates/api_access.html
+msgid "Access per tool"
+msgstr "हर टूल की अनुमति"
+
+#: templates/api_access.html
+msgid "Tool"
+msgstr "टूल"
+
+#: templates/api_access.html
+msgid "Read & write:"
+msgstr "पढ़ना और बदलना:"
+
+#: templates/api_access.html
+#, python-format
+msgid "%(tool)s: %(level)s"
+msgstr "%(tool)s: %(level)s"
+
+#: templates/api_access.html
+msgid "Act as family members"
+msgstr "परिवार के सदस्यों की ओर से काम करें"
+
+#: templates/api_access.html
+msgid "Lets the client say which family member a change is for (the \"by\" field), for example the person who messaged an AI assistant. Needed to set who is home or a person's status. Never includes the admin."
+msgstr "इससे ऐप बता सकता है कि बदलाव परिवार के किस सदस्य के लिए है (\"by\" फ़ील्ड), जैसे जिसने AI असिस्टेंट को मैसेज किया। घर पर कौन है या किसी का स्टेटस सेट करने के लिए ज़रूरी। इसमें एडमिन कभी शामिल नहीं होता।"
+
+#: templates/api_access.html
+msgid "Act as family members was turned on, because setting who is home or a person's status needs it."
+msgstr "परिवार के सदस्यों की ओर से काम करना चालू कर दिया गया, क्योंकि घर पर कौन है या किसी का स्टेटस सेट करने के लिए यह ज़रूरी है।"
+
+#: templates/api_access.html
+msgid "Allow deleting"
+msgstr "हटाने की अनुमति दें"
+
+#: templates/api_access.html
+msgid "Lets the token move items to the trash, where they can be restored for 7 days: reminders, shopping items, one-off chores, notes, recipes, expiry items and expenses, in the tools it has with Read & write. Leave it off for AI agents: text they read can try to trick them into removing things."
+msgstr "टोकन को चीज़ें ट्रैश में भेजने देता है, जहां से उन्हें 7 दिन तक वापस लाया जा सकता है: रिमाइंडर, शॉपिंग आइटम, एक बार के काम, नोट, व्यंजन, एक्सपायरी आइटम और खर्च, उन टूल में जिनमें इसे पढ़ने और बदलने की अनुमति है। AI एजेंट के लिए इसे बंद रखें: वे जो टेक्स्ट पढ़ते हैं, वह उन्हें चीज़ें हटाने के लिए बहका सकता है।"
+
+#: templates/api_access.html
+msgid "Whatever a token can read can leave your home if the client passes it on. AI agents usually send what they read to their provider."
+msgstr "टोकन जो कुछ पढ़ सकता है, वह आपके घर से बाहर जा सकता है अगर ऐप उसे आगे भेज दे। AI एजेंट आम तौर पर जो पढ़ते हैं, उसे अपनी सेवा देने वाली कंपनी को भेजते हैं।"
+
+#: templates/api_access.html
+msgid "Create token"
+msgstr "टोकन बनाएं"
+
+#: templates/api_access.html
+msgid "Tokens"
+msgstr "टोकन"
+
+#: templates/api_access.html templates/api_access_locked.html
+msgid "API guide"
+msgstr "API गाइड"
+
+#: templates/api_access.html templates/api_access_locked.html
+#, python-format
+msgid "Endpoints, examples for Home Assistant and scripts, and tips for AI agents are in the %(link)s."
+msgstr "एंडपॉइंट, Home Assistant और स्क्रिप्ट के उदाहरण, और AI एजेंट के लिए सुझाव %(link)s में हैं।"
+
+#: templates/api_access.html
+msgid "Revoked"
+msgstr "रद्द"
+
+#: templates/api_access.html
+msgid "Switched off in config.yml"
+msgstr "config.yml में बंद है"
+
+#: templates/api_access.html
+msgid "Acts as family members"
+msgstr "परिवार के सदस्यों की ओर से काम करता है"
+
+#: templates/api_access.html
+msgid "Can move reminders to the trash"
+msgstr "रिमाइंडर ट्रैश में भेज सकता है"
+
+#: templates/api_access.html
+msgid "Can move items to the trash"
+msgstr "चीज़ें ट्रैश में भेज सकता है"
+
+#: templates/api_access.html
+msgid "Made when Allow deleting covered reminders only, so it still does. To let a client delete in other tools too, create a new token."
+msgstr "यह तब बना था जब हटाने की अनुमति सिर्फ़ रिमाइंडर के लिए थी, इसलिए अब भी वैसा ही है। दूसरे टूल में भी हटाने देने के लिए नया टोकन बनाएं।"
+
+#: templates/api_access.html
+msgid "This token has the same name as a family member or the admin, so its changes would look like theirs. Writes are blocked until it is renamed."
+msgstr "इस टोकन का नाम परिवार के किसी सदस्य या एडमिन जैसा है, इसलिए इसके बदलाव उनके लगेंगे। नाम बदलने तक इससे बदलाव नहीं किए जा सकते।"
+
+#: templates/api_access.html
+msgid "Currently reaches nothing: its tools are switched off in config.yml."
+msgstr "अभी यह किसी चीज़ तक नहीं पहुंचता: इसके टूल config.yml में बंद हैं।"
+
+#: templates/api_access.html
+#, python-format
+msgid "Created %(time)s"
+msgstr "%(time)s को बनाया गया"
+
+#: templates/api_access.html
+#, python-format
+msgid "Last used %(time)s"
+msgstr "आखिरी बार %(time)s को इस्तेमाल हुआ"
+
+#: templates/api_access.html
+msgid "Not used yet"
+msgstr "अभी तक इस्तेमाल नहीं हुआ"
+
+#: templates/api_access.html
+#, python-format
+msgid "Make a new token for %(name)s? The current one stops working at once, so update whatever uses it."
+msgstr "%(name)s के लिए नया टोकन बनाएं? मौजूदा टोकन तुरंत काम करना बंद कर देगा, इसलिए जो कुछ इसे इस्तेमाल करता है उसे अपडेट करें।"
+
+#: templates/api_access.html
+#, python-format
+msgid "Make a new token for %(name)s? It gets the same access as before."
+msgstr "%(name)s के लिए नया टोकन बनाएं? इसे पहले जैसी ही अनुमति मिलेगी।"
+
+#: templates/api_access.html
+msgid "Regenerate"
+msgstr "नया बनाएं"
+
+#: templates/api_access.html
+#, python-format
+msgid "Delete %(name)s? Its activity history is deleted too."
+msgstr "%(name)s हटाएं? इसके बदलावों का इतिहास भी हट जाएगा।"
+
+#: templates/api_access.html
+msgid "Deleting it also deletes its activity history. To keep a copy, download it as CSV first."
+msgstr "इसे हटाने से इसके बदलावों का इतिहास भी हट जाता है। कॉपी रखनी हो तो पहले इसे सीएसवी में डाउनलोड कर लें।"
+
+#: templates/api_access.html
+#, python-format
+msgid "Revoke %(name)s? Anything that uses this token stops working at once."
+msgstr "%(name)s रद्द करें? जो कुछ इस टोकन को इस्तेमाल करता है, वह तुरंत काम करना बंद कर देगा।"
+
+#: templates/api_access.html
+msgid "Revoke"
+msgstr "रद्द करें"
+
+#: templates/api_access.html
+msgid "Recent activity"
+msgstr "हाल के बदलाव"
+
+#: templates/api_access.html
+#, python-format
+msgid "View all (%(num)s)"
+msgstr "सभी देखें (%(num)s)"
+
+#: templates/api_access.html templates/api_activity.html
+msgid "Download CSV"
+msgstr "सीएसवी डाउनलोड करें"
+
+#: templates/api_access.html templates/api_activity.html
+msgid "No changes made with this token yet."
+msgstr "इस टोकन से अभी तक कोई बदलाव नहीं हुआ।"
+
+#: templates/api_access.html
+msgid "No tokens yet. The API is off."
+msgstr "अभी कोई टोकन नहीं है। API बंद है।"
+
+#: templates/api_access.html
+msgid "On the server you can do the same with:"
+msgstr "सर्वर पर आप यही काम इससे कर सकते हैं:"
+
+#: templates/api_access_locked.html
+msgid "Tokens let Home Assistant, phone shortcuts, scripts and AI assistants use HomeHub."
+msgstr "टोकन से Home Assistant, फ़ोन शॉर्टकट, स्क्रिप्ट और AI असिस्टेंट HomeHub इस्तेमाल कर सकते हैं।"
+
+#: templates/api_access_locked.html
+msgid "Set an admin password first"
+msgstr "पहले एडमिन पासवर्ड सेट करें"
+
+#: templates/api_access_locked.html
+msgid "Tokens can read and change your household's data, so this page needs an admin password. On the server, run:"
+msgstr "टोकन आपके घर का डेटा पढ़ और बदल सकते हैं, इसलिए इस पेज के लिए एडमिन पासवर्ड ज़रूरी है। सर्वर पर यह चलाएं:"
+
+#: templates/api_access_locked.html
+msgid "Then switch to the admin user, unlock it, and open Admin tools > API access again."
+msgstr "फिर एडमिन यूज़र पर जाएं, उसे अनलॉक करें, और एडमिन टूल > API एक्सेस फिर से खोलें।"
+
+#: templates/api_access_locked.html
+msgid "Until then, you can manage tokens on the server instead, for example:"
+msgstr "तब तक आप टोकन सर्वर पर संभाल सकते हैं, जैसे:"
+
+#: templates/api_activity.html
+#, python-format
+msgid "Activity of %(name)s"
+msgstr "%(name)s के बदलाव"
+
+#: templates/api_activity.html
+#, python-format
+msgid "Every change made with this token, newest first. HomeHub keeps the latest %(num)s."
+msgstr "इस टोकन से किए गए सभी बदलाव, सबसे नए पहले। HomeHub आख़िरी %(num)s बदलाव रखता है।"
+
+#: templates/api_activity.html
+#, python-format
+msgid "%(num)s change"
+msgid_plural "%(num)s changes"
+msgstr[0] "%(num)s बदलाव"
+msgstr[1] "%(num)s बदलाव"
+
+#: templates/api_activity.html
+msgid "Time"
+msgstr "समय"
+
+#: templates/api_activity.html
+msgid "Acting as"
+msgstr "किसकी ओर से"
+
+#: templates/api_activity.html
+msgid "Action"
+msgstr "कार्रवाई"
+
+#: templates/backup_restore.html
+msgid "Back to backups"
+msgstr "बैकअप पर वापस जाएं"
+
+#: templates/backup_restore.html
+msgid "Restore a backup"
+msgstr "बैकअप से डेटा वापस लाएं"
+
+#: templates/backup_restore.html
+msgid "Created:"
+msgstr "बनाया गया:"
+
+#: templates/backup_restore.html
+#, python-format
+msgid "HomeHub %(version)s"
+msgstr "HomeHub %(version)s"
+
+#: templates/backup_restore.html
+msgid "Size:"
+msgstr "साइज़:"
+
+#: templates/backup_restore.html
+msgid "What to restore"
+msgstr "क्या वापस लाना है"
+
+#: templates/backup_restore.html
+#, python-format
+msgid "%(num)s file"
+msgid_plural "%(num)s files"
+msgstr[0] "%(num)s फ़ाइल"
+msgstr[1] "%(num)s फ़ाइलें"
+
+#: templates/backup_restore.html
+msgid "Everything in the database is replaced together: notes, lists, expenses, reminders, settings and the admin password."
+msgstr "डेटाबेस का सब कुछ एक साथ बदला जाता है: नोट्स, लिस्ट, खर्च, रिमाइंडर, सेटिंग और एडमिन पासवर्ड।"
+
+#: templates/backup_restore.html
+msgid "Your current config.yml is not changed. The backup's copy is shown afterwards so you can bring back custom settings yourself."
+msgstr "आपकी मौजूदा config.yml नहीं बदली जाती। बैकअप वाली कॉपी बाद में दिखाई जाती है, ताकि आप अपनी खास सेटिंग खुद वापस ला सकें।"
+
+#: templates/backup_restore.html
+msgid "Restoring the database without its files, or files without the database, can leave entries that point at missing files and files that nothing points to."
+msgstr "फ़ाइलों के बिना डेटाबेस, या डेटाबेस के बिना फ़ाइलें वापस लाने पर कुछ एंट्री ऐसी फ़ाइलों की ओर इशारा कर सकती हैं जो मौजूद नहीं हैं, और कुछ फ़ाइलें किसी एंट्री से नहीं जुड़ी रहेंगी।"
+
+#: templates/backup_restore.html
+msgid "Before anything is replaced, the current data is saved as a safety backup in the list."
+msgstr "कुछ भी बदलने से पहले, मौजूदा डेटा सूची में एक सुरक्षा बैकअप के रूप में सेव किया जाता है।"
+
+#: templates/backup_restore.html templates/base.html
+msgid "Admin password"
+msgstr "एडमिन पासवर्ड"
+
+#: templates/backup_restore.html
+msgid "Remove this file"
+msgstr "यह फ़ाइल हटाएं"
+
+#: templates/backups.html templates/base.html
+msgid "Backups"
+msgstr "बैकअप"
+
+#: templates/backups.html
+msgid "Backups are saved on the server in data/backups/. The flask backup command saves to the same folder, so its backups show up here too."
+msgstr "बैकअप सर्वर पर data/backups/ में सेव होते हैं। flask backup कमांड भी इसी फ़ोल्डर में सेव करता है, इसलिए उसके बैकअप भी यहां दिखते हैं।"
+
+#: templates/backups.html
+msgid "Data was restored. Restart HomeHub so everything uses it."
+msgstr "डेटा वापस लाया गया। HomeHub को रीस्टार्ट करें ताकि हर जगह यही डेटा इस्तेमाल हो।"
+
+#: templates/backups.html
+msgid "On the server, run:"
+msgstr "सर्वर पर यह चलाएं:"
+
+#: templates/backups.html
+msgid "Config from the restored backup"
+msgstr "वापस लाए गए बैकअप की कॉन्फ़िग"
+
+#: templates/backups.html
+msgid "This is the config.yml from the backup. HomeHub did not change your current config.yml. To bring back your custom settings, copy what you need from it into config.yml on the server and restart HomeHub."
+msgstr "यह बैकअप की config.yml है। HomeHub ने आपकी मौजूदा config.yml नहीं बदली। अपनी खास सेटिंग वापस लाने के लिए, इसमें से जो चाहिए वह सर्वर पर config.yml में कॉपी करें और HomeHub को रीस्टार्ट करें।"
+
+#: templates/backups.html
+#, python-format
+msgid "Passwords and keys are hidden below. The full file is saved as %(path)s."
+msgstr "नीचे पासवर्ड और की छिपाई गई हैं। पूरी फ़ाइल %(path)s में सेव है।"
+
+#: templates/backups.html
+msgid "Delete the saved config from the backup?"
+msgstr "क्या बैकअप से सेव की गई कॉन्फ़िग हटा दें?"
+
+#: templates/backups.html
+msgid "Done, delete this copy"
+msgstr "हो गया, यह कॉपी हटाएं"
+
+#: templates/backups.html
+msgid "Restoring backup…"
+msgstr "बैकअप से डेटा वापस लाया जा रहा है…"
+
+#: templates/backups.html
+msgid "Creating backup…"
+msgstr "बैकअप बन रहा है…"
+
+#: templates/backups.html
+msgid "You can leave this page; the work carries on in the background."
+msgstr "आप यह पेज छोड़ सकते हैं; काम पीछे चलता रहेगा।"
+
+#: templates/backups.html
+msgid "Create a backup"
+msgstr "बैकअप बनाएं"
+
+#: templates/backups.html
+msgid "What to include"
+msgstr "क्या शामिल करना है"
+
+#: templates/backups.html
+msgid "Backups that include config.yml may contain the site password in plain text. Keep them somewhere safe."
+msgstr "जिन बैकअप में config.yml शामिल है, उनमें साइट का पासवर्ड सादे टेक्स्ट में हो सकता है। उन्हें सुरक्षित जगह रखें।"
+
+#: templates/backups.html
+msgid "Total before compression:"
+msgstr "कंप्रेस करने से पहले कुल:"
+
+#: templates/backups.html
+msgid "This backup is large. It can take a long time to create and download, and needs that much free disk space on the server. For very large backups, the flask backup command on the server is quicker."
+msgstr "यह बैकअप बड़ा है। इसे बनाने और डाउनलोड करने में काफ़ी समय लग सकता है, और सर्वर पर उतनी ही खाली जगह चाहिए। बहुत बड़े बैकअप के लिए सर्वर पर flask backup कमांड ज़्यादा तेज़ है।"
+
+#: templates/backups.html
+msgid "Create backup"
+msgstr "बैकअप बनाएं"
+
+#: templates/backups.html
+msgid "Saved backups"
+msgstr "सेव किए गए बैकअप"
+
+#: templates/backups.html
+#, python-format
+msgid "%(num)s backup, %(size)s in total"
+msgid_plural "%(num)s backups, %(size)s in total"
+msgstr[0] "%(num)s बैकअप, कुल %(size)s"
+msgstr[1] "%(num)s बैकअप, कुल %(size)s"
+
+#: templates/backups.html
+msgid "A backup only protects you once it is copied to another device, such as a laptop, a USB drive or cloud storage. Download it after creating it; you can then delete it here to free up space on the server."
+msgstr "बैकअप तभी काम आता है जब उसकी कॉपी किसी दूसरे डिवाइस पर हो, जैसे लैपटॉप, यूएसबी ड्राइव या क्लाउड स्टोरेज। बैकअप बनाने के बाद उसे डाउनलोड कर लें; फिर सर्वर पर जगह खाली करने के लिए उसे यहां से हटा सकते हैं।"
+
+#: templates/backups.html
+msgid "Safety backup"
+msgstr "सुरक्षा बैकअप"
+
+#: templates/backups.html
+#, python-format
+msgid "Made automatically before the restore at %(time)s. Restore it to undo that restore."
+msgstr "%(time)s पर डेटा वापस लाने से पहले अपने-आप बना। उस बदलाव को पलटने के लिए इसे वापस लाएं।"
+
+#: templates/backups.html
+#, python-format
+msgid "Delete backup %(name)s?"
+msgstr "क्या बैकअप %(name)s हटा दें?"
+
+#: templates/backups.html
+msgid "No backups yet."
+msgstr "अभी कोई बैकअप नहीं है।"
+
+#: templates/backups.html
+msgid "Restore from a backup file"
+msgstr "बैकअप फ़ाइल से डेटा वापस लाएं"
+
+#: templates/backups.html
+msgid "Choose a HomeHub backup zip. Next you pick what to restore. The file is only kept on the server until the restore is done or cancelled."
+msgstr "HomeHub के बैकअप की ज़िप फ़ाइल चुनें। इसके बाद आप चुनेंगे कि क्या वापस लाना है। फ़ाइल सर्वर पर तभी तक रहती है जब तक डेटा वापस नहीं आ जाता या आप रद्द नहीं कर देते।"
+
+#: templates/backups.html
+msgid "Backup zip"
+msgstr "बैकअप की ज़िप फ़ाइल"
+
+#: templates/backups.html templates/base.html templates/login.html
+msgid "Continue"
+msgstr "जारी रखें"
+
+#: templates/backups.html
+msgid "Larger than the upload limit? Raise max_upload_mb in config.yml (and the limit of any reverse proxy in front of HomeHub), or restore it on the server with flask restore."
+msgstr "फ़ाइल अपलोड की सीमा से बड़ी है? config.yml में max_upload_mb बढ़ाएं (और HomeHub के आगे लगे किसी रिवर्स प्रॉक्सी की सीमा भी), या सर्वर पर flask restore से डेटा वापस लाएं।"
+
 #: templates/base.html
 msgid "Close menu"
 msgstr "मेन्यू बंद करें"
@@ -1700,33 +3178,9 @@ msgstr "मेन्यू बंद करें"
 msgid "Welcome"
 msgstr "होम"
 
-#: templates/base.html templates/notes.html
-msgid "Shared Notes"
-msgstr "साझा नोट्स"
-
 #: templates/base.html templates/upload.html
 msgid "Shared Cloud"
 msgstr "साझा क्लाउड"
-
-#: templates/base.html templates/shopping.html
-msgid "Shopping List"
-msgstr "शॉपिंग लिस्ट"
-
-#: templates/base.html
-msgid "Calendar"
-msgstr "कैलेंडर"
-
-#: templates/base.html
-msgid "To-Do/Chores"
-msgstr "टू-डू/घर के काम"
-
-#: templates/base.html templates/recipes.html
-msgid "Recipe Book"
-msgstr "व्यंजन-पुस्तिका"
-
-#: templates/base.html templates/expiry.html
-msgid "Expiry Tracker"
-msgstr "एक्सपायरी ट्रैकर"
 
 #: templates/base.html templates/shorten.html
 msgid "URL Shortener"
@@ -1744,9 +3198,9 @@ msgstr "पीडीएफ कंप्रेसर"
 msgid "QR Generator"
 msgstr "क्यूआर जेनरेटर"
 
-#: templates/base.html templates/expenses.html
-msgid "Expense Tracker"
-msgstr "खर्च ट्रैकर"
+#: templates/base.html
+msgid "Admin"
+msgstr "एडमिन"
 
 #: templates/base.html
 msgid "Menu"
@@ -1778,10 +3232,6 @@ msgid "If you found this useful, consider %(link)s"
 msgstr "अगर यह आपके काम आया हो, तो %(link)s"
 
 #: templates/base.html
-msgid "Admin password"
-msgstr "एडमिन पासवर्ड"
-
-#: templates/base.html
 #, python-format
 msgid "Enter the admin password to continue as %(name)s."
 msgstr "%(name)s के रूप में जारी रखने के लिए एडमिन पासवर्ड डालें।"
@@ -1805,10 +3255,6 @@ msgstr "HomeHub को अपने हिसाब से इस्तेमा
 #: templates/base.html
 msgid "User"
 msgstr "यूज़र"
-
-#: templates/base.html templates/login.html
-msgid "Continue"
-msgstr "जारी रखें"
 
 #: templates/chores.html
 msgid "To-Do / Chores"
@@ -1961,20 +3407,40 @@ msgid "Spending by day, with shared balances."
 msgstr "रोज़ का खर्च और आपस का हिसाब।"
 
 #: templates/expenses.html
+msgid "Recurring rules & config"
+msgstr "दोहराने के नियम और सेटिंग"
+
+#: templates/expenses.html
 msgid "Total This Month"
 msgstr "इस महीने का कुल खर्च"
 
 #: templates/expenses.html
-msgid "My Spending"
-msgstr "मेरा खर्च"
+msgid "You paid"
+msgstr "आपने दिया"
 
 #: templates/expenses.html
-msgid "Top Category"
-msgstr "सबसे ज़्यादा खर्च वाली श्रेणी"
+msgid "Your share after splits"
+msgstr "बंटवारे के बाद आपका हिस्सा"
 
 #: templates/expenses.html
-msgid "Recurring rules & config"
-msgstr "दोहराने के नियम और सेटिंग"
+msgid "Charts"
+msgstr "चार्ट"
+
+#: templates/expenses.html
+msgid "People"
+msgstr "लोग"
+
+#: templates/expenses.html templates/expenses_recurring.html
+msgid "Daily"
+msgstr "रोज़"
+
+#: templates/expenses.html
+msgid "Budgets"
+msgstr "बजट"
+
+#: templates/expenses.html
+msgid "Change budgets"
+msgstr "बजट बदलें"
 
 #: templates/expenses.html templates/index.html
 msgid "Previous month"
@@ -2025,8 +3491,38 @@ msgid "Delete Selected"
 msgstr "चुने हुए हटाएं"
 
 #: templates/expenses.html
+msgid "Download this month's entries as a CSV file"
+msgstr "इस महीने की एंट्री सीएसवी फ़ाइल में डाउनलोड करें"
+
+#: templates/expenses.html
+msgid "Export CSV"
+msgstr "सीएसवी एक्सपोर्ट करें"
+
+#: templates/expenses.html
+msgid "Import CSV"
+msgstr "सीएसवी इंपोर्ट करें"
+
+#: templates/expenses.html
 msgid "Month Total:"
 msgstr "महीने का कुल:"
+
+#: templates/expenses.html
+msgid "Export a date range"
+msgstr "चुनी हुई तारीखों की एंट्री एक्सपोर्ट करें"
+
+#: templates/expenses.html
+msgctxt "date range"
+msgid "From"
+msgstr "कब से"
+
+#: templates/expenses.html
+msgctxt "date range"
+msgid "To"
+msgstr "कब तक"
+
+#: templates/expenses.html
+msgid "Export"
+msgstr "एक्सपोर्ट करें"
 
 #: templates/expenses.html
 msgid "Balances"
@@ -2048,25 +3544,16 @@ msgstr "हिसाब चुकाने के लिए"
 msgid "This month: paid vs share"
 msgstr "इस महीने: दिया बनाम हिस्सा"
 
-#: templates/expenses.html
-msgid "Date"
-msgstr "तारीख"
-
-#: templates/expenses.html templates/expenses_recurring.html
-#: templates/index.html
+#: templates/expenses.html templates/expenses_import.html
+#: templates/expenses_recurring.html templates/index.html
 msgid "Title"
 msgstr "शीर्षक"
-
-#: templates/expenses.html templates/expenses_recurring.html
-#: templates/index.html
-msgid "Category"
-msgstr "श्रेणी"
 
 #: templates/expenses.html
 msgid "e.g., Groceries"
 msgstr "जैसे, किराना"
 
-#: templates/expenses.html
+#: templates/expenses.html templates/expenses_import.html
 msgid "Quantity"
 msgstr "मात्रा"
 
@@ -2074,7 +3561,8 @@ msgstr "मात्रा"
 msgid "optional"
 msgstr "वैकल्पिक"
 
-#: templates/expenses.html templates/expenses_recurring.html
+#: templates/expenses.html templates/expenses_import.html
+#: templates/expenses_recurring.html
 msgid "Unit Price"
 msgstr "प्रति यूनिट कीमत"
 
@@ -2082,13 +3570,157 @@ msgstr "प्रति यूनिट कीमत"
 msgid "Total Amount"
 msgstr "कुल रकम"
 
-#: templates/expenses.html
+#: templates/expenses.html templates/expenses_import.html
 msgid "Paid by"
 msgstr "किसने दिया"
 
 #: templates/expenses.html
 msgid "Save Expense"
 msgstr "खर्च सेव करें"
+
+#: templates/expenses_import.html
+msgid "Settlement"
+msgstr "हिसाब चुकाना"
+
+#: templates/expenses_import.html
+msgid "Automatic (day before month)"
+msgstr "अपने-आप (पहले दिन, फिर महीना)"
+
+#: templates/expenses_import.html
+msgid "Year-month-day (2026-10-21)"
+msgstr "साल-महीना-दिन (2026-10-21)"
+
+#: templates/expenses_import.html
+msgid "Day/month/year (21/10/2026)"
+msgstr "दिन/महीना/साल (21/10/2026)"
+
+#: templates/expenses_import.html
+msgid "Month/day/year (10/21/2026)"
+msgstr "महीना/दिन/साल (10/21/2026)"
+
+#: templates/expenses_import.html
+msgid "Back to expenses"
+msgstr "खर्चों पर वापस जाएं"
+
+#: templates/expenses_import.html
+msgid "Import expenses"
+msgstr "खर्च इंपोर्ट करें"
+
+#: templates/expenses_import.html
+msgid "Add expenses from a CSV file: one exported from HomeHub, or a bank or UPI statement. You see every row before anything is saved."
+msgstr "सीएसवी फ़ाइल से खर्च जोड़ें: HomeHub से एक्सपोर्ट की गई फ़ाइल, या बैंक या यूपीआई स्टेटमेंट। कुछ भी सेव होने से पहले आप हर पंक्ति देख सकते हैं।"
+
+#: templates/expenses_import.html
+msgid "CSV file"
+msgstr "सीएसवी फ़ाइल"
+
+#: templates/expenses_import.html
+msgid "The first row should name the columns. Rows need at least a date, a title and an amount; you can match the columns on the next step."
+msgstr "पहली पंक्ति में कॉलम के नाम होने चाहिए। हर पंक्ति में कम से कम तारीख, शीर्षक और रकम चाहिए; कॉलम अगले चरण में मिला सकते हैं।"
+
+#: templates/expenses_import.html
+msgid "Preview import"
+msgstr "इंपोर्ट से पहले देखें"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "Columns in %(name)s"
+msgstr "%(name)s के कॉलम"
+
+#: templates/expenses_import.html
+msgid "(not in file)"
+msgstr "(फ़ाइल में नहीं)"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "Column %(num)s"
+msgstr "कॉलम %(num)s"
+
+#: templates/expenses_import.html
+msgid "Date format"
+msgstr "तारीख का फ़ॉर्मैट"
+
+#: templates/expenses_import.html
+msgid "Paid by, when the file does not say"
+msgstr "किसने दिया, अगर फ़ाइल में नहीं लिखा"
+
+#: templates/expenses_import.html
+msgid "Choose…"
+msgstr "चुनें…"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "Choose the column for: %(fields)s."
+msgstr "इनके लिए कॉलम चुनें: %(fields)s।"
+
+#: templates/expenses_import.html
+msgid "Update preview"
+msgstr "झलक अपडेट करें"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "%(num)s new"
+msgid_plural "%(num)s new"
+msgstr[0] "%(num)s नई"
+msgstr[1] "%(num)s नई"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "%(num)s already saved"
+msgid_plural "%(num)s already saved"
+msgstr[0] "%(num)s पहले से सेव"
+msgstr[1] "%(num)s पहले से सेव"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "%(num)s repeated in the file"
+msgid_plural "%(num)s repeated in the file"
+msgstr[0] "%(num)s फ़ाइल में दोहराई गई"
+msgstr[1] "%(num)s फ़ाइल में दोहराई गईं"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "%(num)s cannot be imported"
+msgid_plural "%(num)s cannot be imported"
+msgstr[0] "%(num)s इंपोर्ट नहीं हो सकती"
+msgstr[1] "%(num)s इंपोर्ट नहीं हो सकतीं"
+
+#: templates/expenses_import.html
+msgid "Rows that match a saved expense (same date, title, amount and payer), or an earlier row in this file, start unticked. Tick them if they really are separate expenses."
+msgstr "जो पंक्तियां किसी सेव किए गए खर्च से (वही तारीख, शीर्षक, रकम और देने वाला) या इस फ़ाइल की किसी पिछली पंक्ति से मिलती हैं, उन पर पहले से टिक नहीं होता। अगर वे सच में अलग खर्च हैं तो उन पर टिक करें।"
+
+#: templates/expenses_import.html
+msgid "Import"
+msgstr "इंपोर्ट करें"
+
+#: templates/expenses_import.html
+msgid "Status"
+msgstr "स्थिति"
+
+#: templates/expenses_import.html
+#, python-format
+msgid "Import row %(num)s"
+msgstr "पंक्ति %(num)s इंपोर्ट करें"
+
+#: templates/expenses_import.html
+msgid "New"
+msgstr "नई"
+
+#: templates/expenses_import.html
+msgid "Already saved"
+msgstr "पहले से सेव"
+
+#: templates/expenses_import.html
+msgid "Repeated in the file"
+msgstr "फ़ाइल में दोहराई गई"
+
+#: templates/expenses_import.html
+msgid "Start over"
+msgstr "फिर से शुरू करें"
+
+#: templates/expenses_import.html
+msgid "Import ticked rows"
+msgstr "टिक की गई पंक्तियां इंपोर्ट करें"
 
 #: templates/expenses_recurring.html
 msgid "Back to Calendar"
@@ -2163,10 +3795,6 @@ msgstr "डिफ़ॉल्ट मात्रा"
 #: templates/expenses_recurring.html
 msgid "Frequency"
 msgstr "कितनी बार"
-
-#: templates/expenses_recurring.html
-msgid "Daily"
-msgstr "रोज़"
 
 #: templates/expenses_recurring.html
 msgid "Weekly"
@@ -2300,6 +3928,26 @@ msgstr "किराना, बिजली-पानी, मकान"
 msgid "Save Settings"
 msgstr "सेटिंग सेव करें"
 
+#: templates/expenses_recurring.html
+msgid "Monthly budgets"
+msgstr "मासिक बजट"
+
+#: templates/expenses_recurring.html
+msgid "Spending limits for the household, the same every month. Leave a box empty for no budget. The expenses page shows how much of each is used, amber from 80% and red once it is passed."
+msgstr "घर के खर्च की सीमा, जो हर महीने एक जैसी रहती है। किसी बॉक्स को खाली छोड़ने पर उसका कोई बजट नहीं होगा। खर्च वाले पेज पर दिखता है कि हर बजट का कितना हिस्सा इस्तेमाल हुआ: 80% से नारंगी और सीमा पार होने पर लाल।"
+
+#: templates/expenses_recurring.html
+msgid "No budget"
+msgstr "कोई बजट नहीं"
+
+#: templates/expenses_recurring.html
+msgid "Add categories above to set a budget for each one."
+msgstr "हर श्रेणी का बजट सेट करने के लिए ऊपर श्रेणियां जोड़ें।"
+
+#: templates/expenses_recurring.html
+msgid "Save budgets"
+msgstr "बजट सेव करें"
+
 #: templates/expiry.html
 msgid "Food, medicines and documents, soonest first."
 msgstr "खाने का सामान, दवाइयां और दस्तावेज़; जो सबसे पहले एक्सपायर होंगे वे सबसे ऊपर।"
@@ -2320,7 +3968,7 @@ msgstr "आइटम जोड़ें"
 msgid "Nothing tracked yet."
 msgstr "अभी कुछ ट्रैक नहीं किया गया है।"
 
-#: templates/expiry.html
+#: templates/expiry.html templates/trash.html
 #, python-format
 msgid "%(num)s day left"
 msgid_plural "%(num)s days left"
@@ -2345,12 +3993,20 @@ msgid "Pick a tool from the left to get started."
 msgstr "शुरू करने के लिए बाईं ओर से कोई टूल चुनें।"
 
 #: templates/index.html
-msgid "Weather"
-msgstr "मौसम"
-
-#: templates/index.html
 msgid "Loading weather data..."
 msgstr "मौसम की जानकारी लोड हो रही है..."
+
+#: templates/index.html
+#, python-format
+msgid "A budget is over this month"
+msgid_plural "%(num)s budgets are over this month"
+msgstr[0] "इस महीने एक बजट पार हो गया"
+msgstr[1] "इस महीने %(num)s बजट पार हो गए"
+
+#: templates/index.html
+#, python-format
+msgid "%(name)s: %(spent)s of %(budget)s"
+msgstr "%(name)s: %(budget)s में से %(spent)s"
 
 #: templates/index.html
 msgid "Family Notice Board"
@@ -2398,10 +4054,6 @@ msgid "Remove my status"
 msgstr "मेरा स्टेटस हटाएं"
 
 #: templates/index.html
-msgid "Chores"
-msgstr "घर के काम"
-
-#: templates/index.html
 msgid "Open full list"
 msgstr "पूरी लिस्ट खोलें"
 
@@ -2410,12 +4062,33 @@ msgid "No open chores right now."
 msgstr "अभी कोई काम बाकी नहीं है।"
 
 #: templates/index.html
-msgid "Calendar & Reminders"
-msgstr "कैलेंडर और रिमाइंडर"
+msgid "Admin tools"
+msgstr "एडमिन टूल"
 
 #: templates/index.html
-msgid "Reminders"
-msgstr "रिमाइंडर"
+msgid "Back up HomeHub's data, and manage tokens for the API."
+msgstr "HomeHub के डेटा का बैकअप लें, और API के टोकन संभालें।"
+
+#: templates/index.html
+msgid "Manage backups"
+msgstr "बैकअप संभालें"
+
+#: templates/index.html
+msgid "Set an admin password to use backups. On the server, run:"
+msgstr "बैकअप इस्तेमाल करने के लिए एडमिन पासवर्ड सेट करें। सर्वर पर यह चलाएं:"
+
+#: templates/index.html
+#, python-format
+msgid "Until then, you can make and restore backups on the server with flask backup and flask restore. See the %(link)s for details."
+msgstr "तब तक आप सर्वर पर flask backup और flask restore से बैकअप बना सकते हैं और उससे डेटा वापस ला सकते हैं। ज़्यादा जानकारी के लिए %(link)s देखें।"
+
+#: templates/index.html
+msgid "API tokens are managed on the server with flask api-token until an admin password is set."
+msgstr "जब तक एडमिन पासवर्ड सेट नहीं होता, API टोकन सर्वर पर flask api-token से संभाले जाते हैं।"
+
+#: templates/index.html
+msgid "Calendar & Reminders"
+msgstr "कैलेंडर और रिमाइंडर"
 
 #: templates/index.html
 msgid "Back to Today"
@@ -2438,12 +4111,8 @@ msgid "Search reminders by title or description"
 msgstr "शीर्षक या विवरण से रिमाइंडर खोजें"
 
 #: templates/index.html
-msgid "Recycle Bin"
-msgstr "रीसायकल बिन"
-
-#: templates/index.html
-msgid "Trash"
-msgstr "ट्रैश"
+msgid "Deleted reminders, restorable for 7 days"
+msgstr "हटाए गए रिमाइंडर, 7 दिन तक वापस लाए जा सकते हैं"
 
 #: templates/index.html
 msgid "Drag reminder cards onto a date to reschedule."
@@ -2779,10 +4448,6 @@ msgid "%(count)s to buy"
 msgstr "%(count)s खरीदने हैं"
 
 #: templates/shopping.html
-msgid "Add an item"
-msgstr "आइटम जोड़ें"
-
-#: templates/shopping.html
 msgid "Tags (stores, categories)"
 msgstr "टैग (दुकान, श्रेणी)"
 
@@ -2836,6 +4501,55 @@ msgstr "क्या यह छोटा लिंक हटा दें?"
 msgid "Delete short link"
 msgstr "छोटा लिंक हटाएं"
 
+#: templates/trash.html
+msgid "What was deleted in the last 7 days, newest first. After 7 days it is deleted for good."
+msgstr "पिछले 7 दिनों में हटाई गई चीज़ें, सबसे नई पहले। 7 दिन बाद ये हमेशा के लिए हट जाती हैं।"
+
+#: templates/trash.html
+#, python-format
+msgid "Back to %(page)s"
+msgstr "%(page)s पर वापस जाएं"
+
+#: templates/trash.html
+msgid "Show deleted items from"
+msgstr "यहां से हटाई गई चीज़ें दिखाएं"
+
+#: templates/trash.html
+msgid "All"
+msgstr "सभी"
+
+#: templates/trash.html
+msgid "Nothing here. Deleted items stay in the trash for 7 days."
+msgstr "यहां कुछ नहीं है। हटाई गई चीज़ें 7 दिन तक ट्रैश में रहती हैं।"
+
+#: templates/trash.html
+#, python-format
+msgid "Deleted by %(name)s at %(time)s"
+msgstr "%(name)s ने %(time)s पर हटाया"
+
+#: templates/trash.html
+#, python-format
+msgid "Deleted at %(time)s"
+msgstr "%(time)s पर हटाया गया"
+
+#: templates/trash.html
+#, python-format
+msgid "Delete %(name)s for good? This cannot be undone."
+msgstr "%(name)s हमेशा के लिए हटाएं? यह वापस नहीं लिया जा सकता।"
+
+#: templates/trash.html
+msgid "Delete forever"
+msgstr "हमेशा के लिए हटाएं"
+
+#: templates/trash.html
+#, python-format
+msgid "Only %(name)s or the admin can restore this."
+msgstr "इसे सिर्फ़ %(name)s या एडमिन वापस ला सकते हैं।"
+
+#: templates/trash.html
+msgid "Only the admin can restore this."
+msgstr "इसे सिर्फ़ एडमिन वापस ला सकता है।"
+
 #: templates/upload.html
 msgid "Files shared with everyone on the home network."
 msgstr "घर के नेटवर्क पर सबके साथ शेयर की गई फ़ाइलें।"
@@ -2867,4 +4581,129 @@ msgstr "क्या यह फ़ाइल हटा दें? यह सर�
 
 #~ msgid "Delete this recurring reminder and all its future dates?"
 #~ msgstr "क्या यह दोहराने वाला रिमाइंडर और इसकी आगे की सभी तारीखें हटा दें?"
+
+#~ msgid "My share after splits: {amount}"
+#~ msgstr "बंटवारे के बाद मेरा हिस्सा: {amount}"
+
+#~ msgid "My Spending"
+#~ msgstr "मेरा खर्च"
+
+#~ msgid "Top Category"
+#~ msgstr "सबसे ज़्यादा खर्च वाली श्रेणी"
+
+#~ msgid "Backup %(name)s uploaded."
+#~ msgstr "बैकअप %(name)s अपलोड हो गया।"
+
+#~ msgid "Replace the current data with this backup?"
+#~ msgstr "क्या मौजूदा डेटा को इस बैकअप से बदल दें?"
+
+#~ msgid "A backup only protects you once it is copied to another device, such as a laptop, a USB drive or cloud storage. Download it after creating it."
+#~ msgstr "बैकअप तभी काम आता है जब उसकी कॉपी किसी दूसरे डिवाइस पर हो, जैसे लैपटॉप, यूएसबी ड्राइव या क्लाउड स्टोरेज। बैकअप बनाने के बाद उसे डाउनलोड कर लें।"
+
+#~ msgid "Upload a backup"
+#~ msgstr "बैकअप अपलोड करें"
+
+#~ msgid "Add a backup zip from another device to the list, for example to restore it here. Larger than the upload limit? Copy it into data/backups/ on the server instead."
+#~ msgstr "किसी दूसरे डिवाइस से बैकअप की ज़िप फ़ाइल सूची में जोड़ें, जैसे उसका डेटा यहां वापस लाने के लिए। फ़ाइल अपलोड की सीमा से बड़ी है? तो उसे सर्वर पर data/backups/ में कॉपी करें।"
+
+#~ msgid "Backup"
+#~ msgstr "बैकअप"
+
+#~ msgid "Create, download and restore backups of HomeHub's data."
+#~ msgstr "HomeHub के डेटा का बैकअप बनाएं, डाउनलोड करें और उससे डेटा वापस लाएं।"
+
+#~ msgid "%(name)s cannot be the payer: use a family member."
+#~ msgstr "%(name)s भुगतान करने वाले नहीं हो सकते: परिवार के किसी सदस्य का नाम दें।"
+
+#~ msgid "Say who paid with \"payer\" (or \"by\")."
+#~ msgstr "\"payer\" (या \"by\") से बताएं कि भुगतान किसने किया।"
+
+#~ msgid "The notice"
+#~ msgstr "सूचना"
+
+#~ msgid "Add a reminder, mark it done or not done"
+#~ msgstr "रिमाइंडर जोड़ें, उसे पूरा या बाकी मार्क करें"
+
+#~ msgid "Add an item, tick or untick it"
+#~ msgstr "आइटम जोड़ें, उस पर निशान लगाएं या हटाएं"
+
+#~ msgid "Add a chore, mark it done or not done"
+#~ msgstr "काम जोड़ें, उसे पूरा या बाकी मार्क करें"
+
+#~ msgid "Add a recipe"
+#~ msgstr "व्यंजन जोड़ें"
+
+#~ msgid "Delete %(name)s? This removes it from the list for good. Its activity history is kept."
+#~ msgstr "%(name)s हटाएं? यह इसे सूची से हमेशा के लिए हटा देगा। इसके बदलावों का इतिहास रखा जाता है।"
+
+#~ msgid "Recurring chore rule deleted."
+#~ msgstr "दोहराने वाले काम का नियम हटा दिया गया।"
+
+#~ msgid "Chore deleted."
+#~ msgstr "काम हटा दिया गया।"
+
+#~ msgid "Recurring rule deleted. Linked generated entries deleted."
+#~ msgstr "दोहराने का नियम हटा दिया गया। उससे बनी एंट्री भी हटा दी गईं।"
+
+#~ msgid "Recurring rule deleted. Linked generated entries kept as history."
+#~ msgstr "दोहराने का नियम हटा दिया गया। उससे बनी एंट्री रिकॉर्ड के तौर पर रखी गई हैं।"
+
+#~ msgid "Expense deleted."
+#~ msgstr "खर्च हटा दिया गया।"
+
+#~ msgid "%(num)s expense deleted."
+#~ msgid_plural "%(num)s expenses deleted."
+#~ msgstr[0] "%(num)s खर्च हटा दिया गया।"
+#~ msgstr[1] "%(num)s खर्च हटा दिए गए।"
+
+#~ msgid "Item deleted."
+#~ msgstr "आइटम हटा दिया गया।"
+
+#~ msgid "Note deleted."
+#~ msgstr "नोट हटा दिया गया।"
+
+#~ msgid "Recipe deleted."
+#~ msgstr "व्यंजन हटा दिया गया।"
+
+#~ msgid "%(title)s moved to the trash. It can be restored from the calendar for 7 days."
+#~ msgstr "%(title)s ट्रैश में भेज दिया गया। इसे 7 दिन तक कैलेंडर से वापस लाया जा सकता है।"
+
+#~ msgid "Reminder is not in trash"
+#~ msgstr "रिमाइंडर ट्रैश में नहीं है"
+
+#~ msgid "Reminder moved to trash."
+#~ msgstr "रिमाइंडर ट्रैश में भेज दिया गया।"
+
+#~ msgid "Deleted (undo available)"
+#~ msgstr "हटा दिया गया (वापस लिया जा सकता है)"
+
+#~ msgid "Undo delete"
+#~ msgstr "हटाना वापस लें"
+
+#~ msgid "Loading trash…"
+#~ msgstr "ट्रैश लोड हो रहा है…"
+
+#~ msgid "Failed to load trash."
+#~ msgstr "ट्रैश लोड नहीं हो सका।"
+
+#~ msgid "Recycle bin is empty. Items auto-purge after 7 days."
+#~ msgstr "रीसायकल बिन खाली है। आइटम 7 दिन बाद अपने आप हट जाते हैं।"
+
+#~ msgid "Recycle Bin — items auto-purge after 7 days"
+#~ msgstr "रीसायकल बिन — आइटम 7 दिन बाद अपने आप हट जाते हैं"
+
+#~ msgid "Restored"
+#~ msgstr "वापस लाया गया"
+
+#~ msgid "Failed"
+#~ msgstr "नहीं हो सका"
+
+#~ msgid "Recycle Bin"
+#~ msgstr "रीसायकल बिन"
+
+#~ msgid "Only moves reminders to the trash, where they can be restored. Needs Reminders with Read & write. Leave it off for AI agents: text they read can try to trick them into removing things."
+#~ msgstr "सिर्फ़ रिमाइंडर को ट्रैश में भेजता है, जहां से उन्हें वापस लाया जा सकता है। इसके लिए रिमाइंडर में पढ़ना और बदलना ज़रूरी है। AI एजेंट के लिए इसे बंद रखें: वे जो टेक्स्ट पढ़ते हैं, वह उन्हें चीज़ें हटाने के लिए बहका सकता है।"
+
+#~ msgid "Can move reminders to the trash"
+#~ msgstr "रिमाइंडर ट्रैश में भेज सकता है"
 

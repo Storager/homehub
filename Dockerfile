@@ -1,4 +1,4 @@
-FROM python:3.14-alpine AS builder
+FROM python:3.15-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY templates ./templates
 COPY static/js ./static/js
 RUN npm install && npm run build:css
 
-FROM python:3.14-alpine
+FROM python:3.15-alpine
 
 WORKDIR /app
 
@@ -58,5 +58,9 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:5000/healthz || exit 1
 
-# One process (SQLite, in-process download threads) with threads so a slow upload or PDF job does not block everyone
-CMD ["gunicorn", "wsgi:app", "-w", "1", "-k", "gthread", "--threads", "4", "-b", "0.0.0.0:5000", "--access-logfile", "-", "--error-logfile", "-"]
+# One process (SQLite, in-process download threads) with threads so a slow upload or PDF job does not block everyone.
+# Keep -w 1: the lock that stops two requests generating the same recurring item (app/recurrence.py) only works
+# inside one process.
+# Errors and HomeHub's own messages go to the log; one line per request is off (every page loads many files).
+# To see requests too, set GUNICORN_CMD_ARGS=--access-logfile - in compose.yml (gunicorn reads it at start).
+CMD ["gunicorn", "wsgi:app", "-w", "1", "-k", "gthread", "--threads", "4", "-b", "0.0.0.0:5000", "--error-logfile", "-"]

@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, flash, jsonify, current_app
+from flask import abort, render_template, request, redirect, url_for, flash, jsonify, current_app
 from datetime import datetime, date, timedelta
 from ..models import db, HomeStatus, MemberStatus, Notice, Reminder, RecurringReminder, Chore
 from ..blueprints import main_bp
@@ -7,7 +7,9 @@ from ..admin import is_admin, can_modify
 from ..security import sanitize_html, sanitize_text
 from ..recurrence import first_on_or_after, occurrences_between, rule_interval_unit
 from flask_babel import gettext as _, ngettext
-from ..undo import restore_row, restorer, row_to_dict, stamp, stash_undo
+from ..undo import (delete_exactly, offer_batch_undo, offer_undo, restore_row, restorer, row_restorer, row_to_dict, stamp,
+                    stash_undo, valid_ids,
+                    trash_info, trash_row)
 
 
 def _parse_date_param(value, default=None):
@@ -90,6 +92,48 @@ def _show_chores_on_homepage() -> bool:
         return False
 
 
+def who_statuses_for(family) -> dict:
+    """{name: 'Home' | 'Away' | ...} for family members who have a Who is home status."""
+    return {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
+
+
+def member_statuses_for(family) -> dict:
+    """{name: text} for family members with a non-empty personal status."""
+    return {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
+
+
+def set_home_status(name: str, status: str) -> None:
+    """Store ``name``'s Who is home status (English keys such as 'Home' and 'Away') and commit."""
+    hs = HomeStatus.query.filter_by(name=name).first()
+    if hs:
+        hs.status = status
+    else:
+        db.session.add(HomeStatus(name=name, status=status))
+    db.session.commit()
+
+
+def save_member_status(name: str, text: str) -> None:
+    """Store ``name``'s personal status text and commit."""
+    ms = MemberStatus.query.filter_by(name=name).first()
+    now = utcnow()
+    if ms:
+        ms.text = text
+        ms.updated_at = now
+    else:
+        db.session.add(MemberStatus(name=name, text=text, updated_at=now))
+    db.session.commit()
+
+
+def clear_member_status(name: str) -> bool:
+    """Remove ``name``'s personal status; True when there was one."""
+    ms = MemberStatus.query.filter_by(name=name).first()
+    if not ms:
+        return False
+    db.session.delete(ms)
+    db.session.commit()
+    return True
+
+
 @main_bp.route('/')
 def index():
     return _render_dashboard(calendar_only=False)
@@ -106,8 +150,8 @@ def _render_dashboard(calendar_only=False):
     show_chores_on_homepage = _show_chores_on_homepage()
     # Who is Home summary
     family = list(dict.fromkeys(config.get('family_members', [])))
-    who_statuses = {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
-    member_statuses = {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
+    who_statuses = who_statuses_for(family)
+    member_statuses = member_statuses_for(family)
     # Extract reminder categories
     reminder_categories = []
     try:
@@ -138,6 +182,18 @@ def _render_dashboard(calendar_only=False):
             )
         except Exception:
             home_chores = []
+    budget_alerts, budget_settings = [], {}
+    if not calendar_only and config.get('feature_toggles', {}).get('expense_tracker', True):
+        from .expenses import _generate_recurring_entries_until, _load_expense_settings, budgets_over
+        try:
+            # Recurring days are added first, so the figures match the expenses page
+            _generate_recurring_entries_until(date.today())
+            budget_alerts = budgets_over(date.today())
+            budget_settings = _load_expense_settings()
+        except Exception:
+            db.session.rollback()
+            current_app.logger.exception('Could not check budgets for the Welcome page')
+            budget_alerts = []
     return render_template(
         'index.html',
         config=config,
@@ -148,6 +204,8 @@ def _render_dashboard(calendar_only=False):
         reminder_categories=reminder_categories,
         home_chores=home_chores,
         show_chores_on_homepage=show_chores_on_homepage,
+        budget_alerts=budget_alerts,
+        budget_settings=budget_settings,
     )
 
 
@@ -177,7 +235,6 @@ def _serialize_reminder(r: Reminder):
         'timestamp': r.timestamp.isoformat() if r.timestamp else None,
         'updated_at': getattr(r, 'updated_at', None).isoformat() if getattr(r, 'updated_at', None) else None,
         'completed_at': getattr(r, 'completed_at', None).isoformat() if getattr(r, 'completed_at', None) else None,
-        'deleted_at': getattr(r, 'deleted_at', None).isoformat() if getattr(r, 'deleted_at', None) else None,
     }
 
 def _serialize_recurring_rule(rr: RecurringReminder):
@@ -197,25 +254,35 @@ def _serialize_recurring_rule(rr: RecurringReminder):
     }
 
 
-@main_bp.route('/api/reminders')
-def api_reminders_list():
-    scope = (request.args.get('scope', 'day') or 'day').lower()
-    base_date = _parse_date_param(request.args.get('date'), date.today())
-    q = Reminder.query.filter(Reminder.deleted_at.is_(None))
-    if scope == 'month':
-        start = base_date.replace(day=1)
-        if start.month == 12:
-            next_month = start.replace(year=start.year + 1, month=1, day=1)
-        else:
-            next_month = start.replace(month=start.month + 1, day=1)
-        end = next_month - timedelta(days=1)
-        q = q.filter(Reminder.date >= start, Reminder.date <= end)
-    elif scope == 'week':
-        start = base_date - timedelta(days=base_date.weekday())
-        end = start + timedelta(days=6)
-        q = q.filter(Reminder.date >= start, Reminder.date <= end)
-    else:
-        q = q.filter(Reminder.date == base_date)
+def week_bounds(base_date: date) -> tuple:
+    """Monday to Sunday of the week holding ``base_date``, as the calendar's week view uses."""
+    start = base_date - timedelta(days=base_date.weekday())
+    return start, start + timedelta(days=6)
+
+
+def live_reminders():
+    """Reminders, without any still in the calendar's old trash.
+
+    The upgrade moves those to the shared Trash (app/migrations.py move_reminder_trash). If that step has
+    not run yet, for example because it failed and is retried at the next start, they must stay hidden.
+    """
+    return Reminder.query.filter(Reminder.deleted_at.is_(None))
+
+
+def live_reminder_or_404(reminder_id: int) -> Reminder:
+    r = db.session.get(Reminder, reminder_id)
+    if r is None or r.deleted_at is not None:
+        abort(404)
+    return r
+
+
+def reminders_in_window(window_start: date, window_end: date):
+    """Reminders dated in the window plus the dates recurring rules add there.
+
+    Returns (stored rows, generated rows, rules, {rule id: [dates]}, everything sorted). Generated
+    rows are unsaved Reminder objects with a negative id, as /api/reminders has always shown them.
+    """
+    q = live_reminders().filter(Reminder.date >= window_start, Reminder.date <= window_end)
     try:
         from sqlalchemy import case
         rows = q.order_by(
@@ -226,22 +293,13 @@ def api_reminders_list():
         ).all()
     except Exception:
         rows = q.order_by(Reminder.date.asc(), Reminder.id.asc()).all()
-    # Generate from recurring rules within scope window (without altering past)
+    # Generate from recurring rules within the window (without altering past)
     try:
         rules = RecurringReminder.query.all()
     except Exception:
         rules = []
     gen_rows = []
     rule_dates = {}  # rr.id -> list of dates within window
-    if scope == 'month':
-        window_start = start
-        window_end = end
-    elif scope == 'week':
-        window_start = start
-        window_end = end
-    else:
-        window_start = base_date
-        window_end = base_date
     for rr in rules:
         for d in occurrences_between(rr, window_start, window_end):
             # ensure not already present in DB rows for that date/title
@@ -257,6 +315,25 @@ def api_reminders_list():
         combined.sort(key=lambda r: (r.date, (r.time is None or r.time == ''), r.time or '', r.id))
     except Exception:
         pass
+    return rows, gen_rows, rules, rule_dates, combined
+
+
+@main_bp.route('/api/reminders')
+def api_reminders_list():
+    scope = (request.args.get('scope', 'day') or 'day').lower()
+    base_date = _parse_date_param(request.args.get('date'), date.today())
+    if scope == 'month':
+        start = base_date.replace(day=1)
+        if start.month == 12:
+            next_month = start.replace(year=start.year + 1, month=1, day=1)
+        else:
+            next_month = start.replace(month=start.month + 1, day=1)
+        end = next_month - timedelta(days=1)
+    elif scope == 'week':
+        start, end = week_bounds(base_date)
+    else:
+        start = end = base_date
+    rows, gen_rows, rules, rule_dates, combined = reminders_in_window(start, end)
     data = [_serialize_reminder(r) for r in combined]
     counts = {}
     categories_counts = {}
@@ -314,12 +391,36 @@ _RULE_COPY_FIELDS = ('title', 'description', 'creator', 'frequency', 'monthly_mo
                      'time', 'category', 'color', 'start_date', 'end_date')
 
 
-def _stash_reminder_rule(snapshot: dict, successor: RecurringReminder | None = None) -> str:
+def _stash_reminder_rule(snapshot: dict, successor: RecurringReminder | None = None, trash: dict | None = None) -> str:
     return stash_undo('reminder_rule', {
         'rule': snapshot,
         'successor_id': successor.id if successor else None,
         'successor_timestamp': stamp(successor),
-    })
+    }, trash)
+
+
+def trash_reminder(r: Reminder, deleted_by: str, message: str | None = None, commit: bool = True) -> str | None:
+    """Move a one-off reminder to the trash (restorable for 7 days). Commits unless ``commit`` is False.
+    None when another request deleted it first."""
+    day = r.start_date or r.date
+    label = f'{r.title} ({day.isoformat()})' if day else r.title
+    return trash_row('reminder', r, trash_info('reminders', label, r.creator, deleted_by), message, commit=commit)
+
+
+def trash_reminder_rule(rr: RecurringReminder, deleted_by: str) -> str:
+    """Move a whole recurring reminder, every date of it, to the trash. Commits; returns the Undo token."""
+    snapshot = row_to_dict(rr)
+    trash = trash_info('reminders', rr.title, rr.creator, deleted_by)
+    if not delete_exactly(rr):
+        db.session.rollback()
+        return None
+    return _stash_reminder_rule(snapshot, trash=trash)
+
+
+@restorer('reminder')
+def _restore_reminder(payload: dict) -> None:
+    # A reminder deleted while still in the calendar's old trash comes back as a live reminder
+    restore_row(Reminder, payload['row'], deleted_at=None)
 
 
 @restorer('reminder_rule')
@@ -353,9 +454,7 @@ def api_recurring_rules_update_delete(rid):
     if request.method == 'DELETE':
         # scope 'all' removes the rule and with it every date, past ones included
         if payload.get('scope') == 'all' or not has_past:
-            db.session.delete(rr)
-            db.session.commit()
-            return jsonify({'ok': True, 'ended': False, 'undo_token': _stash_reminder_rule(before)})
+            return jsonify({'ok': True, 'ended': False, 'undo_token': trash_reminder_rule(rr, user)})
         if not rr.end_date or rr.end_date > yesterday:
             rr.end_date = yesterday
             db.session.commit()
@@ -438,6 +537,29 @@ def api_recurring_rules_update_delete(rid):
                     'undo_token': _stash_reminder_rule(before, successor)})
 
 
+def save_one_off_reminder(start_d, start_t, end_d, end_t, all_day, title, description, creator, category, color) -> Reminder:
+    """Add a reminder that does not repeat and commit. Text must already be sanitised; category and color are."""
+    r = Reminder(
+        date=start_d,
+        time=start_t,
+        start_date=start_d,
+        start_time=start_t,
+        end_date=end_d,
+        end_time=end_t,
+        all_day=all_day,
+        title=title,
+        description=description,
+        creator=creator,
+    )
+    if hasattr(r, 'category'):
+        r.category = sanitize_text(category) if category else None
+    if hasattr(r, 'color'):
+        r.color = sanitize_text(color) if color else None
+    db.session.add(r)
+    db.session.commit()
+    return r
+
+
 @main_bp.route('/api/reminders', methods=['POST'])
 def api_reminders_create():
     payload = request.get_json(silent=True) or {}
@@ -485,35 +607,17 @@ def api_reminders_create():
         db.session.add(rr)
         db.session.commit()
         return jsonify({'ok': True, 'recurring_id': rr.id})
-    r = Reminder(
-        date=start_d,
-        time=start_t,
-        start_date=start_d,
-        start_time=start_t,
-        end_date=end_d,
-        end_time=end_t,
-        all_day=all_day,
-        title=title,
-        description=description,
-        creator=creator,
-    )
-    cat = payload.get('category'); col = payload.get('color')
-    if hasattr(r, 'category'):
-        r.category = sanitize_text(cat) if cat else None
-    if hasattr(r, 'color'):
-        r.color = sanitize_text(col) if col else None
-    db.session.add(r)
-    db.session.commit()
+    r = save_one_off_reminder(start_d, start_t, end_d, end_t, all_day, title, description, creator,
+                              payload.get('category'), payload.get('color'))
     return jsonify({'ok': True, 'reminder': _serialize_reminder(r)})
 
 
-@main_bp.route('/api/reminders/<int:rid>', methods=['PATCH'])
-def api_reminders_update(rid):
-    r = db.get_or_404(Reminder, rid)
-    payload = request.get_json(silent=True) or {}
-    user = sanitize_text(payload.get('creator', ''))
-    if not can_modify(user, r.creator or ''):
-        return jsonify({'ok': False, 'error': _('Not allowed')}), 403
+def apply_reminder_changes(r: Reminder, payload: dict) -> str | None:
+    """Apply the fields in ``payload`` to a reminder, as the calendar's edit does; nothing is committed.
+
+    Returns the message to show when the dates or times don't fit together (the changes are then not
+    meant to be saved), else None. A key sent as null keeps the current value.
+    """
     if 'title' in payload:
         title = sanitize_text(payload['title'])
         if title:
@@ -574,7 +678,7 @@ def api_reminders_update(rid):
 
     ok, err = _validate_range(new_start_d, new_start_t, new_end_d, new_end_t)
     if not ok:
-        return jsonify({'ok': False, 'error': err}), 400
+        return err
 
     r.date = new_start_d
     if hasattr(r, 'time'):
@@ -593,13 +697,26 @@ def api_reminders_update(rid):
         r.category = sanitize_text(payload.get('category')) if payload.get('category') else None
     if hasattr(r, 'color') and 'color' in payload:
         r.color = sanitize_text(payload.get('color')) if payload.get('color') else None
+    return None
+
+
+@main_bp.route('/api/reminders/<int:rid>', methods=['PATCH'])
+def api_reminders_update(rid):
+    r = live_reminder_or_404(rid)
+    payload = request.get_json(silent=True) or {}
+    user = sanitize_text(payload.get('creator', ''))
+    if not can_modify(user, r.creator or ''):
+        return jsonify({'ok': False, 'error': _('Not allowed')}), 403
+    err = apply_reminder_changes(r, payload)
+    if err:
+        return jsonify({'ok': False, 'error': err}), 400
     db.session.commit()
     return jsonify({'ok': True, 'reminder': _serialize_reminder(r)})
 
 
 @main_bp.route('/api/reminders/<int:rid>/done', methods=['POST'])
 def api_reminder_mark_done(rid):
-    r = db.get_or_404(Reminder, rid)
+    r = live_reminder_or_404(rid)
     payload = request.get_json(silent=True) or {}
     user = sanitize_text(payload.get('creator', ''))
     if not can_modify(user, r.creator or ''):
@@ -611,7 +728,7 @@ def api_reminder_mark_done(rid):
 
 @main_bp.route('/api/reminders/<int:rid>/undo', methods=['POST'])
 def api_reminder_mark_undo(rid):
-    r = db.get_or_404(Reminder, rid)
+    r = live_reminder_or_404(rid)
     payload = request.get_json(silent=True) or {}
     user = sanitize_text(payload.get('creator', ''))
     if not can_modify(user, r.creator or ''):
@@ -623,7 +740,7 @@ def api_reminder_mark_undo(rid):
 
 @main_bp.route('/api/reminders/<int:rid>/snooze', methods=['POST'])
 def api_reminder_snooze(rid):
-    r = db.get_or_404(Reminder, rid)
+    r = live_reminder_or_404(rid)
     payload = request.get_json(silent=True) or {}
     user = sanitize_text(payload.get('creator', ''))
     if not can_modify(user, r.creator or ''):
@@ -688,71 +805,33 @@ def api_reminder_snooze(rid):
 
 @main_bp.route('/api/reminders', methods=['DELETE'])
 def api_reminders_delete_bulk():
-    """Soft-delete: moves reminders to trash (sets deleted_at)."""
+    """Move reminders to the trash (the Trash page); the answer carries one Undo token for all of them."""
     payload = request.get_json(silent=True) or {}
     ids = payload.get('ids') or []
     user = sanitize_text(payload.get('creator', ''))
     if not isinstance(ids, list) or not ids:
         return jsonify({'ok': False, 'error': _('No ids provided')}), 400
-    soft_deleted = 0
+    tokens = []
     dates = set()
-    now = utcnow()
-    for rid in ids:
-        if not isinstance(rid, int):
-            continue
+    # Every reminder and its Undo are committed together, after all ids are checked
+    for rid in valid_ids(ids):
         r = db.session.get(Reminder, rid)
         if not r:
             continue
         if can_modify(user, r.creator or ''):
-            if r.date:
-                dates.add(r.date.strftime('%Y-%m-%d'))
-            r.deleted_at = now
-            soft_deleted += 1
-    if soft_deleted:
-        db.session.commit()
-    return jsonify({'ok': True, 'deleted': soft_deleted, 'dates': list(dates)})
-
-
-@main_bp.route('/api/reminders/trash', methods=['GET'])
-def api_reminders_trash():
-    """List soft-deleted (trashed) reminders, auto-purging entries older than 7 days."""
-    cutoff = utcnow() - timedelta(days=7)
-    try:
-        Reminder.query.filter(Reminder.deleted_at < cutoff).delete(synchronize_session=False)
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-    rows = Reminder.query.filter(Reminder.deleted_at.isnot(None)).order_by(Reminder.deleted_at.desc()).all()
-    return jsonify({'ok': True, 'reminders': [_serialize_reminder(r) for r in rows]})
-
-
-@main_bp.route('/api/reminders/<int:rid>/restore', methods=['POST'])
-def api_reminder_restore(rid):
-    r = db.get_or_404(Reminder, rid)
-    payload = request.get_json(silent=True) or {}
-    user = sanitize_text(payload.get('creator', ''))
-    if not can_modify(user, r.creator or ''):
-        return jsonify({'ok': False, 'error': _('Not allowed')}), 403
-    if r.deleted_at is None:
-        return jsonify({'ok': False, 'error': _('Reminder is not in trash')}), 400
-    r.deleted_at = None
+            day = r.date.strftime('%Y-%m-%d') if r.date else None
+            token = trash_reminder(r, user, commit=False)
+            if token:
+                tokens.append(token)
+                if day:
+                    dates.add(day)
+    undo_token = None
+    if len(tokens) == 1:
+        undo_token = tokens[0]
+    elif tokens:
+        undo_token = stash_undo('trash_batch', {'tokens': tokens}, commit=False)
     db.session.commit()
-    return jsonify({'ok': True, 'reminder': _serialize_reminder(r)})
-
-
-@main_bp.route('/api/reminders/<int:rid>/purge', methods=['DELETE'])
-def api_reminder_purge(rid):
-    """Permanently delete a reminder from trash."""
-    r = db.get_or_404(Reminder, rid)
-    payload = request.get_json(silent=True) or {}
-    user = sanitize_text(payload.get('creator', ''))
-    if not can_modify(user, r.creator or ''):
-        return jsonify({'ok': False, 'error': _('Not allowed')}), 403
-    if r.deleted_at is None:
-        return jsonify({'ok': False, 'error': _('Reminder is not in trash')}), 400
-    db.session.delete(r)
-    db.session.commit()
-    return jsonify({'ok': True})
+    return jsonify({'ok': True, 'deleted': len(tokens), 'dates': sorted(dates), 'undo_token': undo_token})
 
 
 @main_bp.route('/calendar/add', methods=['POST'])
@@ -780,18 +859,16 @@ def add_reminder():
 def delete_reminder(reminder_id):
     r = db.get_or_404(Reminder, reminder_id)
     user = sanitize_text(request.form.get('user'))
-    if can_modify(user, r.creator):
-        r.deleted_at = utcnow()
-        db.session.commit()
-        flash(_('Reminder moved to trash.'), 'success')
-    else:
-        flash(_('Not allowed to delete this reminder.'), 'error')
     date_s = None
     try:
         if r.date:
             date_s = r.date.strftime('%Y-%m-%d')
     except Exception:
         date_s = None
+    if can_modify(user, r.creator):
+        trash_reminder(r, user, _('%(title)s moved to the trash.', title=r.title))
+    else:
+        flash(_('Not allowed to delete this reminder.'), 'error')
     return redirect(url_for('main.index', date=date_s) if date_s else url_for('main.index'))
 
 
@@ -801,16 +878,11 @@ def delete_reminders_bulk():
     user = sanitize_text(request.form.get('user', ''))
     if not ids_raw:
         return redirect(url_for('main.index'))
-    id_list = []
-    for part in ids_raw.split(','):
-        part = part.strip()
-        if part.isdigit():
-            id_list.append(int(part))
+    id_list = valid_ids(part.strip() for part in ids_raw.split(','))
     if not id_list:
         return redirect(url_for('main.index'))
     kept_date = None
-    deleted = 0
-    now = utcnow()
+    tokens = []
     for rid in id_list:
         r = db.session.get(Reminder, rid)
         if not r:
@@ -821,11 +893,11 @@ def delete_reminders_bulk():
             except Exception:
                 kept_date = None
         if can_modify(user, r.creator):
-            r.deleted_at = now
-            deleted += 1
-    if deleted:
-        db.session.commit()
-        flash(ngettext('Moved %(num)s reminder to trash.', 'Moved %(num)s reminders to trash.', deleted), 'success')
+            token = trash_reminder(r, user, commit=False)
+            if token:
+                tokens.append(token)
+    if tokens:
+        offer_batch_undo(tokens, ngettext('Moved %(num)s reminder to trash.', 'Moved %(num)s reminders to trash.', len(tokens)))
     else:
         flash(_('No reminders deleted (permission?).'), 'error')
     return redirect(url_for('main.index', date=kept_date) if kept_date else url_for('main.index'))
@@ -878,18 +950,13 @@ def who_is_home_action():
                 flash(_('No status to clear.'), 'info')
     else:
         status = sanitize_text(request.form.get('status', '')) or 'Away'
-        hs = HomeStatus.query.filter_by(name=name).first()
-        if hs:
-            hs.status = status
-        else:
-            db.session.add(HomeStatus(name=name, status=status))
-        db.session.commit()
+        set_home_status(name, status)
         result = 'updated'
         if request.headers.get('X-Requested-With') != 'fetch':
             flash(_('Status updated.'), 'success')
     if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
-        member_statuses = {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
+        who_statuses = who_statuses_for(family)
+        member_statuses = member_statuses_for(family)
         result = result or 'updated'
         return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': result})
     date_q = request.args.get('date') or request.form.get('date')
@@ -915,19 +982,12 @@ def member_status_update():
         else:
             flash(_('Status cannot be empty.'), 'error')
             return redirect(url_for('main.index'))
-    ms = MemberStatus.query.filter_by(name=name).first()
-    now = utcnow()
-    if ms:
-        ms.text = text
-        ms.updated_at = now
-    else:
-        db.session.add(MemberStatus(name=name, text=text, updated_at=now))
-    db.session.commit()
+    save_member_status(name, text)
     if request.headers.get('X-Requested-With') != 'fetch':
         flash(_('Status saved.'), 'success')
     if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
-        member_statuses = {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
+        who_statuses = who_statuses_for(family)
+        member_statuses = member_statuses_for(family)
         return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': 'saved'})
     return redirect(url_for('main.index'))
 
@@ -943,16 +1003,12 @@ def member_status_delete():
         if request.headers.get('X-Requested-With') == 'fetch':
             return jsonify({'ok': False, 'error': _('Invalid user')}), 400
         return redirect(url_for('main.index'))
-    ms = MemberStatus.query.filter_by(name=name).first()
-    removed = False
-    if ms:
-        db.session.delete(ms)
-        db.session.commit()
-        removed = True
+    removed = clear_member_status(name)
+    if removed:
         if request.headers.get('X-Requested-With') != 'fetch':
             flash(_('Status removed.'), 'success')
     if request.headers.get('X-Requested-With') == 'fetch':
-        who_statuses = {s.name: s.status for s in HomeStatus.query.all() if s.name in family}
-        member_statuses = {ms.name: ms.text for ms in MemberStatus.query.all() if ms.name in family and (ms.text or '').strip()}
+        who_statuses = who_statuses_for(family)
+        member_statuses = member_statuses_for(family)
         return jsonify({'ok': True, 'who_statuses': who_statuses, 'member_statuses': member_statuses, 'result': 'removed' if removed else 'none'})
     return redirect(url_for('main.index'))

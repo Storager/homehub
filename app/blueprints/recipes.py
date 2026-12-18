@@ -3,8 +3,19 @@ from flask_babel import gettext as _
 from ..models import db, Recipe
 from ..blueprints import main_bp, json_error_response
 from ..admin import can_modify
-from ..security import sanitize_text, sanitize_html, is_http_url
+from ..security import sanitize_text, sanitize_html, is_http_url, sanitize_tags
+from ..undo import row_restorer, trash_info, trash_row
 import json
+
+
+def recipe_link_ok(link) -> bool:
+    """A recipe link is optional; when given it must be an http(s) address."""
+    return not link or is_http_url(link)
+
+
+def recipe_has_body(ingredients, instructions) -> bool:
+    """A recipe needs ingredients or instructions (or both)."""
+    return bool(ingredients and ingredients.strip()) or bool(instructions and instructions.strip())
 
 
 @main_bp.route('/recipes', methods=['GET', 'POST'])
@@ -13,7 +24,7 @@ def recipes():
         recipe_id = request.form.get('recipe_id')
         title = sanitize_text(request.form['title'])
         link = sanitize_text(request.form.get('link'))
-        if link and not is_http_url(link):
+        if not recipe_link_ok(link):
             flash(_('Invalid link URL.'), 'error')
             recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
             config = current_app.config['HOMEHUB_CONFIG']
@@ -32,9 +43,9 @@ def recipes():
                     tags_list = []
             except Exception:
                 tags_list = [t.strip() for t in raw_tags.split(',') if t.strip()]
-        tags_list = [sanitize_text(t) for t in tags_list if isinstance(t, str) and t.strip()]
+        tags_list = sanitize_tags(tags_list)
         
-        if not (ingredients and ingredients.strip()) and not (instructions and instructions.strip()):
+        if not recipe_has_body(ingredients, instructions):
             flash(_('Please add ingredients or instructions (or both).'), 'error')
             recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()
             config = current_app.config['HOMEHUB_CONFIG']
@@ -136,10 +147,18 @@ def delete_recipe(recipe_id):
     recipe = db.get_or_404(Recipe, recipe_id)
     user = sanitize_text(request.form['user'])
     if can_modify(user, recipe.creator):
-        db.session.delete(recipe)
-        db.session.commit()
-        flash(_('Recipe deleted.'), 'success')
+        trash_recipe(recipe, user, _('%(title)s moved to the trash.', title=recipe.title))
+    else:
+        flash(_('Not allowed to delete recipe.'), 'error')
     return redirect(url_for('main.recipes'))
+
+
+def trash_recipe(recipe: Recipe, deleted_by: str, message: str | None = None) -> str:
+    """Move a recipe to the trash (restorable for 7 days). Commits."""
+    return trash_row('recipe', recipe, trash_info('recipes', recipe.title, recipe.creator, deleted_by), message)
+
+
+row_restorer('recipe', Recipe)
 
 
 @main_bp.route('/api/recipes/<int:recipe_id>/tags', methods=['POST'])

@@ -56,6 +56,17 @@ window.REMINDERS_CAL_START = (function(){
 		</div>
 		{% endif %}
 
+		{% if budget_alerts %}
+		{% set currency = budget_settings.currency or '₹' %}{% set precision = budget_settings.fraction_precision if budget_settings.fraction_precision is defined else 2 %}
+		<a href="/expenses" class="card p-4 flex items-start gap-3 hover:underline" id="budgetAlert" role="status">
+			<i class="fa-solid fa-circle-exclamation text-red-600 mt-0.5" aria-hidden="true"></i>
+			<div class="text-sm">
+				<div class="font-semibold">{{ ngettext('A budget is over this month', '%(num)s budgets are over this month', budget_alerts|length) }}</div>
+				<div class="text-gray-600">{% for b in budget_alerts %}{{ _('%(name)s: %(spent)s of %(budget)s', name=(b.category or _('Overall')), spent=currency ~ ('%.*f'|format(precision, b.spent)), budget=currency ~ ('%.*f'|format(precision, b.amount))) }}{{ ' · ' if not loop.last }}{% endfor %}</div>
+			</div>
+		</a>
+		{% endif %}
+
 			<div class="card p-6">
 				<h2 class="section-title mb-3"><i class="fa-solid fa-bullhorn section-icon" aria-hidden="true"></i>{{ _('Family Notice Board') }}</h2>
 			{% if notice and notice.content %}
@@ -161,6 +172,31 @@ window.REMINDERS_CAL_START = (function(){
 			{% endif %}
 		</div>
 		{% endif %}
+
+		<!-- Backup download, shown to admin only (the server checks too) -->
+		<div class="card p-4 admin-only" id="backupCard" style="display:none">
+			<h3 class="section-title mb-2"><i class="fa-solid fa-screwdriver-wrench section-icon" aria-hidden="true"></i> {{ _('Admin tools') }}</h3>
+			{% if admin_password_enabled %}
+			<p class="text-sm text-gray-500 mb-3">{{ _("Back up HomeHub's data, and manage tokens for the API.") }}</p>
+			<div class="flex flex-wrap gap-2">
+			<form method="GET" action="/admin/backups" id="backupForm">
+				<input type="hidden" name="user" value="">
+				<button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-box-archive" aria-hidden="true"></i>{{ _('Manage backups') }}</button>
+			</form>
+			<form method="GET" action="/admin/api" id="apiAccessForm">
+				<input type="hidden" name="user" value="">
+				<button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-key" aria-hidden="true"></i>{{ _('API access') }}</button>
+			</form>
+			</div>
+			{% else %}
+			{# Backups hold everyone's data and may contain the site password, so the page needs a real admin password #}
+			<p class="text-sm mb-2">{{ _('Set an admin password to use backups. On the server, run:') }}</p>
+			<pre class="text-xs border rounded p-2 overflow-x-auto mb-2">docker exec -it homehub flask set-admin-password</pre>
+			{% set readme_link %}<a href="https://github.com/surajverma/homehub#backup-and-restore" target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--primary-text);">README</a>{% endset -%}
+			<p class="text-xs text-gray-500">{{ _('Until then, you can make and restore backups on the server with flask backup and flask restore. See the %(link)s for details.')|html_params(link=readme_link) }}</p>
+			<p class="text-xs text-gray-500 mt-2">{{ _('API tokens are managed on the server with flask api-token until an admin password is set.') }}</p>
+			{% endif %}
+		</div>
 	</div><!-- /left col -->
 	{% endif %}
 
@@ -189,10 +225,9 @@ window.REMINDERS_CAL_START = (function(){
 			<div id="calendarModuleTools" class="{{ '' if calendar_only else 'hidden' }} mb-3 space-y-2">
 				<div class="flex flex-wrap items-center gap-2">
 					<input id="calendarSearch" type="text" aria-label="{{ _('Search reminders') }}" class="h-10 flex-1 min-w-[220px] border rounded p-2 text-sm" placeholder="{{ _('Search reminders by title or description') }}">
-					<button type="button" id="trashToggleBtn" class="h-8 px-3 text-xs rounded border bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-1" title="{{ _('Recycle Bin') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ _('Trash') }}</button>
+					<a href="{{ url_for('main.trash_page', module='reminders') }}" id="trashLink" class="h-8 px-3 text-xs rounded border bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-1" title="{{ _('Deleted reminders, restorable for 7 days') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ _('Trash') }}</a>
 				</div>
 				<div class="text-xs text-gray-500">{{ _('Drag reminder cards onto a date to reschedule.') }}</div>
-				<div id="trashPanel" class="hidden border rounded bg-white dark:bg-slate-800 p-2"></div>
 				<div id="upcomingTimeline" class="border rounded bg-white p-2"></div>
 			</div>
 			<!-- Inline form now appears directly under header -->
