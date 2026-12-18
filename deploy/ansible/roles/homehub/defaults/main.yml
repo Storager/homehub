@@ -8,8 +8,8 @@ homehub_user_home: ""
 homehub_home: "{{ homehub_user_home }}/homehub"
 
 # Source to deploy.
-homehub_repo: "https://github.com/surajverma/homehub.git"
-homehub_version: "main"
+homehub_repo: "https://github.com/Storager/homehub.git"
+homehub_version: "PI-branch"
 
 # Runtime.
 homehub_python_version: "3.12"
