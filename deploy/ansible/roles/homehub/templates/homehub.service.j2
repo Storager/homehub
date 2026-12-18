@@ -1,8 +1,16 @@
 [Unit]
 Description=HomeHub family dashboard
 After=network.target
+{% if homehub_media_cifs_enabled | bool %}
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor={{ homehub_media_cifs_mountpoint }}
+{% endif %}
 
 [Service]
+{% if homehub_media_cifs_enabled | bool %}
+ExecStartPre=/usr/bin/mountpoint -q {{ homehub_media_cifs_mountpoint }}
+{% endif %}
 Type=simple
 User={{ homehub_user }}
 Group={{ homehub_group }}

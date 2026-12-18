@@ -726,6 +726,7 @@ deploy/ansible/
 │   │   ├── apt.yml
 │   │   ├── swap.yml
 │   │   ├── app.yml
+│   │   ├── media_cifs.yml
 │   │   ├── build.yml
 │   │   ├── service.yml
 │   │   ├── nginx.yml
@@ -797,6 +798,9 @@ defaults to `homehub_user`; set it if the account's primary group has a differen
 | `homehub_ensure_swap` | `true` | on `aarch64`, add a 1 GB swap file when no swap is active |
 | `homehub_swapfile` | `/swapfile` | swap file managed by the install role |
 | `homehub_swap_size_mb` | `1024` | swap file size in MiB |
+| `homehub_media_cifs_enabled` | `false` | mount `media/` from CIFS instead of the local filesystem |
+| `homehub_media_cifs_share` | empty | UNC share for the optional CIFS mount |
+| `homehub_media_cifs_options` | guest options | mount options written to `/etc/fstab` |
 
 ### Run it
 
@@ -820,6 +824,7 @@ Use tags to run one part:
 ansible-playbook -i inventory.yml site.yml --tags packages   # apt sources + system packages
 ansible-playbook -i inventory.yml site.yml --tags swap       # aarch64 swap file
 ansible-playbook -i inventory.yml site.yml --tags app        # checkout, venv, dependencies, config
+ansible-playbook -i inventory.yml site.yml --tags media_cifs # optional CIFS mount for media/
 ansible-playbook -i inventory.yml site.yml --tags build      # Tailwind + translations
 ansible-playbook -i inventory.yml site.yml --tags service    # systemd unit
 ansible-playbook -i inventory.yml site.yml --tags nginx      # Nginx site
@@ -850,7 +855,8 @@ ansible-playbook -i inventory.yml site.yml --tags verify     # /healthz checks
    (`flask translations compile`) whenever `.po` files change or any `.mo` file is missing.
 7. Checks out `homehub_version`, keeps an existing `config.yml` (copying `config-example.yml`
    when missing), and sets `language` in `config.yml` when `homehub_language` is configured.
-8. Creates and owns `data/`, `uploads/`, `media/`, and `pdfs/`.
+8. Creates and owns `data/`, `uploads/`, `media/`, and `pdfs/` (skipping `media/`
+   when the optional CIFS mount is enabled).
 9. Writes the systemd unit with `Environment=HOME=...` and
    `Environment=PATH=.../.venv/bin:...`, then enables and starts the service.
 10. Writes the Nginx site, removes the default site, validates the configuration, and
@@ -881,6 +887,28 @@ The only architecture-specific download is the standalone Tailwind binary.
 - `config.yml`, `data/`, `uploads/`, `media/`, and `pdfs/` are gitignored and preserved.
 - A second run on the Debian 11.11 `x86_64` test server finished with `changed=0` and
   `failed=0`.
+
+### Optional CIFS media storage
+
+By default `media/` stays on the local filesystem in `~/homehub/media`. To download
+media directly to a CIFS share instead, opt in with:
+
+```yaml
+homehub_media_cifs_enabled: true
+homehub_media_cifs_share: "//192.168.1.10/Media/HomeHub"
+```
+
+The role installs `cifs-utils`, mounts the share at `~/homehub/media`, records it in
+`/etc/fstab`, and makes the service wait for that mount before starting. The default
+options use `guest` authentication and request SMB 3.0; override
+`homehub_media_cifs_options` to change the account or dialect, for example `vers=1.0`
+for a NAS that only supports SMB1. Enabling the mount hides any existing files in the
+local `~/homehub/media` directory, so back them up first.
+
+Keep `data/` on the local filesystem: SQLite in WAL mode cannot safely run from CIFS.
+Turning the flag off does not remove an existing mount or fstab entry; unmount it and
+remove the entry manually, or run the uninstall playbook with
+`-e homehub_uninstall_remove_media_cifs=true`.
 
 ### Updating HomeHub
 
@@ -917,8 +945,9 @@ To delete more, set the relevant flags in `inventory.yml` or on the command line
 example `-e homehub_uninstall_remove_app=true -e homehub_uninstall_remove_state=true`. The
 other flags are `homehub_uninstall_remove_user`,
 `homehub_uninstall_remove_user_home`, `homehub_uninstall_remove_group`,
-`homehub_uninstall_remove_packages` (with `homehub_uninstall_packages`), and
-`homehub_uninstall_remove_swap`. Take a backup before enabling any of them.
+`homehub_uninstall_remove_packages` (with `homehub_uninstall_packages`),
+`homehub_uninstall_remove_swap`, and `homehub_uninstall_remove_media_cifs`. Take a backup
+before enabling any of them.
 
 ---
 
@@ -935,7 +964,9 @@ conversion steps, but not Pi 3 speed.
 The Ansible playbook was verified on a fresh **Debian 11.11 amd64** server and on an
 existing Debian 11.11 amd64 deployment. The fresh host was provisioned from scratch by the
 playbook; the existing host was updated in place. A second run on the fresh host changed
-nothing.
+nothing. The optional CIFS media mount was verified on that server with a guest SMB1 share
+(`vers=1.0`): the playbook mounted it at `~/homehub/media`, the app downloaded and merged a
+Rutube video directly to the share, and a second CIFS-enabled run changed nothing.
 
 | Check | Result |
 | --- | --- |
@@ -958,6 +989,8 @@ nothing.
 | Ansible second apply after the update (idempotency) | 49 ok, 0 changed, 0 failed |
 | Ansible apt sources: `mirror.yandex.ru` first, `archive.debian.org` fallback | `apt-get update` pass |
 | Ansible deployment, `/healthz` through Nginx | `200 {"ok":true}` |
+| Optional CIFS media mount (guest, `vers=1.0`, Rutube MP4) | pass, file written and merged on CIFS |
+| CIFS-enabled playbook second apply (idempotency) | 67 ok, 0 changed, 0 failed |
 | Actual Pi 3 hardware/performance | not tested |
 
 The Nginx configuration was tested with nginx 1.18, the same series Debian 11 packages,

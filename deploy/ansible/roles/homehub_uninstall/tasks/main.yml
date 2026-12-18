@@ -50,6 +50,36 @@
     path: /lib/systemd/system/nginx.service
   register: homehub_uninstall_nginx_unit
 
+- name: Check whether the media CIFS share is mounted
+  ansible.builtin.command:
+    argv:
+      - mountpoint
+      - -q
+      - "{{ homehub_media_cifs_mountpoint }}"
+  register: homehub_uninstall_media_cifs_mounted
+  changed_when: false
+  failed_when: false
+  when: homehub_uninstall_remove_media_cifs | bool
+
+- name: Unmount the media CIFS share
+  ansible.builtin.command:
+    argv:
+      - umount
+      - "{{ homehub_media_cifs_mountpoint }}"
+  changed_when: true
+  when:
+    - homehub_uninstall_remove_media_cifs | bool
+    - homehub_uninstall_media_cifs_mounted.rc == 0
+
+- name: Remove the media CIFS mount from fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*\S+\s+{{ homehub_media_cifs_mountpoint | regex_escape }}\s+cifs\s'
+    state: absent
+    backup: true
+  when: homehub_uninstall_remove_media_cifs | bool
+  notify: Reload systemd
+
 - name: Remove the HomeHub checkout
   ansible.builtin.file:
     path: "{{ homehub_home }}"

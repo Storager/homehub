@@ -94,7 +94,7 @@
 
 - name: Install system packages
   ansible.builtin.apt:
-    name: "{{ homehub_packages + (homehub_build_packages if homehub_install_build_tools | bool else []) }}"
+    name: "{{ homehub_packages + (['cifs-utils'] if homehub_media_cifs_enabled | bool else []) + (homehub_build_packages if homehub_install_build_tools | bool else []) }}"
     state: present
     update_cache: true
     cache_valid_time: 3600

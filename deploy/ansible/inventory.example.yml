@@ -30,3 +30,6 @@ all:
         # homehub_language: ru
         # homehub_timezone: Europe/Berlin
         # homehub_client_max_body_size: 1024m
+        # Optional direct CIFS mount for media/; off by default.
+        # homehub_media_cifs_enabled: true
+        # homehub_media_cifs_share: "//nas.local/Media/HomeHub"
