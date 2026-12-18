@@ -73,8 +73,13 @@ def sanitize_html(value: str) -> str:
 
 
 def sanitize_text(value: str) -> str:
-    # Plain-text sanitize: strip tags and trim whitespace
+    """Plain-text sanitize: strip tags and trim whitespace."""
     return bleach.clean(value or "", strip=True).strip()
+
+
+def sanitize_url(value: str) -> str:
+    """Clean a standalone URL without HTML-escaping query separators."""
+    return bleach.clean(value or "", tags=[], strip=True).replace("&amp;", "&").strip()
 
 
 def sanitize_tags(values) -> list:

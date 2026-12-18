@@ -6,7 +6,7 @@ from ..models import db, Media, PDF
 from ..blueprints import main_bp
 from ..clock import utcnow
 from ..admin import can_modify
-from ..security import sanitize_text, is_url_safe_for_fetch
+from ..security import sanitize_text, sanitize_url, is_url_safe_for_fetch
 from werkzeug.utils import secure_filename
 from ..storage import unique_name
 
@@ -34,7 +34,7 @@ def is_supported_site(url: str) -> bool:
 @main_bp.route('/media', methods=['GET', 'POST'])
 def media():
     if request.method == 'POST':
-        url = sanitize_text(request.form['url'])
+        url = sanitize_url(request.form['url'])
         creator = sanitize_text(request.form['creator'])
         if not is_url_safe_for_fetch(url):
             flash(_('Invalid or disallowed URL. Only external http(s) URLs are allowed.'), 'error')

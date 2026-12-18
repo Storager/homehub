@@ -3,7 +3,7 @@ from flask_babel import gettext as _
 from ..models import db, Recipe
 from ..blueprints import main_bp, json_error_response
 from ..admin import can_modify
-from ..security import sanitize_text, sanitize_html, is_http_url, sanitize_tags
+from ..security import sanitize_text, sanitize_url, sanitize_html, is_http_url, sanitize_tags
 from ..undo import row_restorer, trash_info, trash_row
 import json
 
@@ -23,7 +23,7 @@ def recipes():
     if request.method == 'POST':
         recipe_id = request.form.get('recipe_id')
         title = sanitize_text(request.form['title'])
-        link = sanitize_text(request.form.get('link'))
+        link = sanitize_url(request.form.get('link'))
         if not recipe_link_ok(link):
             flash(_('Invalid link URL.'), 'error')
             recipes_list = Recipe.query.order_by(Recipe.timestamp.desc()).all()

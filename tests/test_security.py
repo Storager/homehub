@@ -5,7 +5,8 @@ from datetime import date
 import pytest
 
 from app import create_app, db
-from app.models import Note, Reminder
+from app.models import Note, Recipe, Reminder, ShortURL
+from app.security import sanitize_text, sanitize_url
 
 
 def make_app():
@@ -104,6 +105,29 @@ def test_shortener_allows_only_http_https(client):
         'creator': 'Alice'
     })
     assert resp2.status_code in (302, 303)
+
+
+def test_sanitize_url_keeps_query_separators():
+    url = 'https://example.com/file.mp4?x=1&y=2'
+    assert sanitize_url(url) == url
+    assert sanitize_url('  ' + url + '  <b>') == url
+    assert sanitize_text(url) == 'https://example.com/file.mp4?x=1&amp;y=2'
+
+
+def test_shortener_and_recipe_links_keep_query_separators(client):
+    long_url = 'https://example.com/page?x=1&y=2'
+    resp = client.post('/shorten', data={'original_url': long_url, 'creator': 'Alice'})
+    assert resp.status_code in (302, 303)
+
+    recipe_url = 'https://example.com/recipe?x=1&y=2'
+    resp = client.post('/recipes', data={
+        'title': 'Soup', 'link': recipe_url, 'ingredients': 'Water', 'creator': 'Alice'
+    })
+    assert resp.status_code in (302, 303)
+
+    with client.application.app_context():
+        assert ShortURL.query.one().original_url == long_url
+        assert Recipe.query.filter_by(title='Soup').one().link == recipe_url
 
 
 def test_upload_preview_endpoint_security(client):
