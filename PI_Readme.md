@@ -900,9 +900,10 @@ homehub_media_cifs_share: "//192.168.1.10/Media/HomeHub"
 
 The role installs `cifs-utils`, mounts the share at `~/homehub/media`, records it in
 `/etc/fstab`, and makes the service wait for that mount before starting. The default
-options use `guest` authentication; override `homehub_media_cifs_options` for another
-account or SMB dialect. Enabling the mount hides any existing files in the local
-`~/homehub/media` directory, so back them up first.
+options use `guest` authentication and request SMB 3.0; override
+`homehub_media_cifs_options` to change the account or dialect, for example `vers=1.0`
+for a NAS that only supports SMB1. Enabling the mount hides any existing files in the
+local `~/homehub/media` directory, so back them up first.
 
 Keep `data/` on the local filesystem: SQLite in WAL mode cannot safely run from CIFS.
 Turning the flag off does not remove an existing mount or fstab entry; unmount it and
