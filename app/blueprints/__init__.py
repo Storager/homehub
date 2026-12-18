@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, Response, jsonify
+from flask import Blueprint, current_app, Response, jsonify, request, url_for
 from flask_babel import gettext as _
 from markupsafe import escape
 import json
@@ -29,18 +29,19 @@ def manifest_webmanifest():
     theme = cfg.get('theme', {})
     name = cfg.get('instance_name', 'HomeHub')
     short_name = (name[:12] + '…') if len(name) > 13 else name
+    root = url_for('main.index')
     manifest = {
         "name": name,
         "short_name": short_name,
-        "start_url": "/",
-        "scope": "/",
+        "start_url": root,
+        "scope": root,
         "display": "standalone",
         "background_color": theme.get('background_color', '#ffffff'),
         "theme_color": theme.get('primary_color', '#2563eb'),
         "icons": [
-            {"src": "/static/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
-            {"src": "/static/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
-            {"src": "/static/icons/homehub.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"}
+            {"src": url_for('static', filename='icons/icon-192.png'), "type": "image/png", "sizes": "192x192", "purpose": "any"},
+            {"src": url_for('static', filename='icons/icon-512.png'), "type": "image/png", "sizes": "512x512", "purpose": "any"},
+            {"src": url_for('static', filename='icons/homehub.svg'), "type": "image/svg+xml", "sizes": "any", "purpose": "any"}
         ]
     }
     return Response(json.dumps(manifest), mimetype='application/manifest+json')
@@ -94,9 +95,15 @@ def service_worker():
         # follows the app version only: a rebuild of the same version keeps the cache, with the scripts
         # the browser stored along the way (sidebar, clock...), so the offline homepage stays complete
         asset_url = current_app.jinja_env.globals['asset_url']
-        precache = ['/'] + [asset_url(name) for name in PRECACHED_ASSETS]
+        base = (request.script_root or '').rstrip('/')
+        root = base + '/'
+        cache_name = f'homehub-v{version}-{language}'
+        if base:
+            cache_name += '-' + base.lstrip('/').replace('/', '-')
+        precache = [root] + [asset_url(name) for name in PRECACHED_ASSETS]
         sw_js = r"""
-        const CACHE_NAME = 'homehub-v__VERSION__-__LANGUAGE__';
+        const BASE = __BASE__;
+        const CACHE_NAME = '__CACHE_NAME__';
         const PRECACHE = __PRECACHE__;
 
         self.addEventListener('install', (event) => {
@@ -118,17 +125,17 @@ def service_worker():
           if (req.method !== 'GET') return;
 
           // Bypass caching for dynamic API endpoints to avoid stale data
-          if (url.pathname.startsWith('/api/')) {
+          if (url.pathname.startsWith(BASE + '/api/')) {
             event.respondWith(fetch(req));
             return;
           }
 
-          // Navigation requests: try network, fallback to cache, then to '/'
+          // Navigation requests: try network, fallback to cache, then to the app root
           if (req.mode === 'navigate') {
             event.respondWith(
               fetch(req)
                 .catch(() => caches.match(req))
-                .then(res => res || caches.match('/'))
+                .then(res => res || caches.match(BASE + '/'))
                 .then(res => res || new Response(
                   __OFFLINE_HTML__,
                   { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -151,7 +158,9 @@ def service_worker():
             );
           }
         });
-        """.replace('__VERSION__', version).replace('__LANGUAGE__', language)
+        """
+        sw_js = sw_js.replace('__BASE__', json.dumps(base))
+        sw_js = sw_js.replace('__CACHE_NAME__', cache_name)
         sw_js = sw_js.replace('__PRECACHE__', json.dumps(precache))
         sw_js = sw_js.replace('__OFFLINE_HTML__', json.dumps(offline_html))
 

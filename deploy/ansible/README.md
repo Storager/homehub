@@ -249,10 +249,19 @@ from the SSH account.
 | `homehub_config_force` | `false` | overwrite an existing `config.yml` (back it up first) |
 | `homehub_language` | `ru` | UI language written into `config.yml` when non-empty |
 | `homehub_manage_nginx` | `true` | write the site, remove the default site, reload Nginx |
+| `homehub_base_path` | empty | optional URL prefix such as `/homehub`; written to `config.yml` and the Nginx site |
 | `homehub_server_name` | `_` | Nginx `server_name` |
 | `homehub_nginx_port` | `80` | Nginx listen port |
 | `homehub_client_max_body_size` | `1024m` | Nginx upload limit; keep it at least `max_upload_mb` |
 | `homehub_remove_default_site` | `true` | remove `/etc/nginx/sites-enabled/default` |
+
+Set `homehub_base_path: /homehub` to publish HomeHub at `http://<host>/homehub/` instead of the
+root. The generated Nginx site redirects `/homehub` to `/homehub/` and proxies `/homehub/` to
+gunicorn while stripping the prefix; the role also writes `base_path: "/homehub"` into
+`config.yml` so pages, assets, redirects, the API and PWA links carry the prefix. Leave it
+empty for the default root deployment; an existing `base_path` in `config.yml` is left alone
+when the variable is empty. The direct gunicorn `/healthz` stays at the root, and the Nginx
+health check uses `/homehub/healthz`.
 
 ## What the playbook does
 
@@ -273,7 +282,8 @@ from the SSH account.
    when inputs change, syncs local translation catalogs, and compiles `.mo` files when
    needed.
 7. Checks out `homehub_version`, keeps an existing `config.yml` (copying `config-example.yml`
-   when missing), and sets `language` when `homehub_language` is configured.
+   when missing), and sets `language` and `base_path` when `homehub_language` and
+   `homehub_base_path` are configured.
 8. Creates and owns `data/`, `uploads/`, `media/`, and `pdfs/` (skipping `media/` when the
    optional CIFS mount is enabled).
 9. Writes the systemd unit with `Environment=HOME` and `Environment=PATH`, then enables and

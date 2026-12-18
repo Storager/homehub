@@ -58,7 +58,7 @@ window.REMINDERS_CAL_START = (function(){
 
 		{% if budget_alerts %}
 		{% set currency = budget_settings.currency or '₹' %}{% set precision = budget_settings.fraction_precision if budget_settings.fraction_precision is defined else 2 %}
-		<a href="/expenses" class="card p-4 flex items-start gap-3 hover:underline" id="budgetAlert" role="status">
+		<a href="{{ app_url('/expenses') }}" class="card p-4 flex items-start gap-3 hover:underline" id="budgetAlert" role="status">
 			<i class="fa-solid fa-circle-exclamation text-red-600 mt-0.5" aria-hidden="true"></i>
 			<div class="text-sm">
 				<div class="font-semibold">{{ ngettext('A budget is over this month', '%(num)s budgets are over this month', budget_alerts|length) }}</div>
@@ -75,7 +75,7 @@ window.REMINDERS_CAL_START = (function(){
 			{% else %}
 				<div class="text-sm text-gray-500">{{ _('No notices yet. Admin can post one below.') }}</div>
 			{% endif %}
-			<form method="POST" action="/notice" class="mt-4 space-y-2" id="noticeForm">
+			<form method="POST" action="{{ app_url('/notice') }}" class="mt-4 space-y-2" id="noticeForm">
 				<textarea name="content" rows="4" aria-label="{{ _('Notice text') }}" class="w-full p-2 border rounded" placeholder="{{ _('Leave blank and submit to clear the notice') }}"></textarea>
 				<input type="hidden" name="user" value="">
 				<button type="submit" class="btn btn-primary">{{ _('Update Notice (Admin)') }}</button>
@@ -109,7 +109,7 @@ window.REMINDERS_CAL_START = (function(){
 						</span>
 					{% endfor %}
 				</div>
-				<form id="whoUnifiedForm" method="POST" action="/whoishome" onsubmit="return false" class="flex flex-wrap items-center gap-2 text-xs" data-ajax="1">
+				<form id="whoUnifiedForm" method="POST" action="{{ app_url('/whoishome') }}" onsubmit="return false" class="flex flex-wrap items-center gap-2 text-xs" data-ajax="1">
 					<input type="hidden" name="action" id="whoAction" value="update">
 					<input type="hidden" name="name" id="whoName" value="">
 					<select name="status" aria-label="{{ _('My status') }}" class="border rounded p-1 text-xs">
@@ -133,12 +133,12 @@ window.REMINDERS_CAL_START = (function(){
 						<span data-name="{{ name }}" class="px-2 py-1 rounded-full border bg-white">{{ text }} <span class="text-gray-500 text-[10px]">— {{ name }}</span></span>
 					{% endfor %}
 				</div>
-				<form id="memberStatusForm" action="/status/update" method="POST" class="flex items-center gap-2 text-xs">
+				<form id="memberStatusForm" action="{{ app_url('/status/update') }}" method="POST" class="flex items-center gap-2 text-xs">
 					<input type="hidden" name="name" id="memberStatusName" value="">
 					<input type="text" name="text" placeholder="{{ _('My status') }}" aria-label="{{ _('My status') }}" class="flex-1 border rounded p-1" />
 					<button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
 				</form>
-				<form id="memberStatusDelete" action="/status/delete" method="POST" class="mt-2 text-right">
+				<form id="memberStatusDelete" action="{{ app_url('/status/delete') }}" method="POST" class="mt-2 text-right">
 					<input type="hidden" name="name" id="memberStatusDeleteName" value="">
 					<button type="submit" class="btn btn-ghost btn-danger-text btn-sm">{{ _('Remove my status') }}</button>
 				</form>
@@ -150,7 +150,7 @@ window.REMINDERS_CAL_START = (function(){
 		<div class="card p-4" id="homeChoresCard">
 			<div class="flex items-center justify-between mb-3">
 				<h3 class="section-title"><i class="fa-solid fa-list-check section-icon" aria-hidden="true"></i> {{ _('Chores') }}</h3>
-				<a href="/chores" class="text-sm hover:underline" style="color: var(--primary-text);">{{ _('Open full list') }}</a>
+				<a href="{{ app_url('/chores') }}" class="text-sm hover:underline" style="color: var(--primary-text);">{{ _('Open full list') }}</a>
 			</div>
 			{% if home_chores and home_chores|length %}
 			<ul class="border rounded-lg overflow-hidden">
@@ -179,11 +179,11 @@ window.REMINDERS_CAL_START = (function(){
 			{% if admin_password_enabled %}
 			<p class="text-sm text-gray-500 mb-3">{{ _("Back up HomeHub's data, and manage tokens for the API.") }}</p>
 			<div class="flex flex-wrap gap-2">
-			<form method="GET" action="/admin/backups" id="backupForm">
+			<form method="GET" action="{{ app_url('/admin/backups') }}" id="backupForm">
 				<input type="hidden" name="user" value="">
 				<button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-box-archive" aria-hidden="true"></i>{{ _('Manage backups') }}</button>
 			</form>
-			<form method="GET" action="/admin/api" id="apiAccessForm">
+			<form method="GET" action="{{ app_url('/admin/api') }}" id="apiAccessForm">
 				<input type="hidden" name="user" value="">
 				<button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-key" aria-hidden="true"></i>{{ _('API access') }}</button>
 			</form>
@@ -216,7 +216,7 @@ window.REMINDERS_CAL_START = (function(){
 				<button type="button" id="openAdd" class="btn btn-primary text-sm">{{ _('Add Reminder') }}</button>
 				{% if not calendar_only %}
 				{% if config.feature_toggles.get('calendar', True) %}
-				<a href="/calendar" class="text-sm hover:underline" style="color: var(--primary-text);">{{ _('Open calendar') }}</a>
+				<a href="{{ app_url('/calendar') }}" class="text-sm hover:underline" style="color: var(--primary-text);">{{ _('Open calendar') }}</a>
 				{% endif %}
 				{% endif %}
 				<div class="text-sm text-gray-600" id="remindersSelectedDate"></div>

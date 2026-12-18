@@ -9,7 +9,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2">
         {{ trash_link('chores') }}
-        <form method="POST" action="/chores/settings" class="flex items-center gap-2 text-sm hidden" id="homepageToggleForm">
+        <form method="POST" action="{{ app_url('/chores/settings') }}" class="flex items-center gap-2 text-sm hidden" id="homepageToggleForm">
             <input type="hidden" name="user" id="settingsUser">
             <label class="inline-flex items-center gap-2 hidden" id="homepageToggleWrap">
                 <input type="checkbox" name="show_chores_on_homepage" class="rounded" {% if show_chores_on_homepage %}checked{% endif %}>
@@ -19,7 +19,7 @@
         </form>
         </div>
     </div>
-    <form method="POST" action="/chores" id="choreForm" class="card p-4 mb-4">
+    <form method="POST" action="{{ app_url('/chores') }}" id="choreForm" class="card p-4 mb-4">
         <input type="hidden" name="chore_id" id="choreId" value="{{ form_chore_id if form_chore_id is defined else '' }}">
         <input type="hidden" name="recurring_rule_id" id="recurringRuleId" value="{{ form_recurring_rule_id if form_recurring_rule_id is defined else '' }}">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -45,7 +45,7 @@
                 <div class="flex gap-2 h-10">
                     <button type="submit" class="flex-1 btn btn-primary h-10">{% if form_chore_id is defined and form_chore_id %}{{ _('Update') }}{% else %}<i class="fa-solid fa-plus" aria-hidden="true"></i> {{ _('Add') }}{% endif %}</button>
                     {% if form_chore_id is defined and form_chore_id %}
-                    <a href="/chores" class="btn btn-secondary h-10">{{ _('Cancel') }}</a>
+                    <a href="{{ app_url('/chores') }}" class="btn btn-secondary h-10">{{ _('Cancel') }}</a>
                     {% endif %}
                 </div>
             </div>
@@ -95,7 +95,7 @@
         {% for chore in chores %}
         {% set tags = (chore.tags or '[]') %}
         <li class="list-row items-start" data-id="{{ chore.id }}" data-tags="{{ tags }}" data-done="{{ '1' if chore.done else '0' }}">
-            <form method="POST" action="/chores/toggle/{{ chore.id }}" class="pt-0.5">
+            <form method="POST" action="{{ app_url('/chores/toggle/' ~ (chore.id)) }}" class="pt-0.5">
                 {% set ticked = chore.done or chore.id in ticked_ids %}
                 <button type="submit" class="check-btn {{ 'is-checked' if ticked else '' }}" aria-pressed="{{ 'true' if ticked else 'false' }}" title="{{ _('Completed · Undo') if ticked else _('Mark Completed') }}" aria-label="{{ _('Undo completed: %(item)s', item=chore.description) if ticked else _('Mark completed: %(item)s', item=chore.description) }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
             </form>
@@ -124,8 +124,8 @@
                 <div class="md:hidden flex flex-wrap gap-1.5 mt-1.5 items-center item-tags empty:hidden" data-id="{{ chore.id }}"></div>
             </div>
             <div class="flex items-center gap-0.5 -my-1">
-                <a href="/chores/edit/{{ chore.id }}" class="btn btn-ghost btn-icon edit-btn" data-creator="{{ chore.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit %(item)s', item=chore.description) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                <form method="POST" action="{{ '/chores/recurring/delete/' ~ chore.recurring_id if chore.recurring_id else '/chores/delete/' ~ chore.id }}" class="delete-form" data-creator="{{ chore.creator }}" data-confirm="{{ _('Delete this recurring chore and its schedule?') if chore.recurring_id else _('Delete this chore?') }}">
+                <a href="{{ app_url('/chores/edit/' ~ (chore.id)) }}" class="btn btn-ghost btn-icon edit-btn" data-creator="{{ chore.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit %(item)s', item=chore.description) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                <form method="POST" action="{{ app_url('/chores/recurring/delete/' ~ chore.recurring_id) if chore.recurring_id else app_url('/chores/delete/' ~ chore.id) }}" class="delete-form" data-creator="{{ chore.creator }}" data-confirm="{{ _('Delete this recurring chore and its schedule?') if chore.recurring_id else _('Delete this chore?') }}">
                     <input type="hidden" name="user">
                     <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=chore.description) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                 </form>

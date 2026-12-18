@@ -6,8 +6,17 @@ server {
     # Keep this at least as large as max_upload_mb in config.yml.
     client_max_body_size {{ homehub_client_max_body_size }};
 
+{% if homehub_base_path %}
+    location = {{ homehub_base_path }} {
+        return 308 {{ homehub_base_path }}/;
+    }
+
+    location {{ homehub_base_path }}/ {
+        proxy_pass http://{{ homehub_proxy_host }}:{{ homehub_port }}/;
+{% else %}
     location / {
         proxy_pass http://{{ homehub_proxy_host }}:{{ homehub_port }};
+{% endif %}
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;

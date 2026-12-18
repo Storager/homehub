@@ -59,6 +59,11 @@ feature_toggles:
 # network can open HomeHub.
 password: ""
 
+# URL path prefix when HomeHub is served under a subpath through a reverse proxy,
+# for example "/homehub" for http://home.lan/homehub/. Leave empty for the root.
+# Put the same prefix in your proxy (see README).
+base_path: ""
+
 # Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
 max_upload_mb: 1024
 

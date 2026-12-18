@@ -2,7 +2,7 @@
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
   <div>
-    <a href="/admin/backups?user={{ user|urlencode }}" class="btn btn-ghost btn-sm" style="color: var(--primary-text);"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to backups') }}</a>
+    <a href="{{ app_url('/admin/backups?user=' ~ (user|urlencode)) }}" class="btn btn-ghost btn-sm" style="color: var(--primary-text);"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ _('Back to backups') }}</a>
     <h1 class="page-title mt-2">{{ _('Restore a backup') }}</h1>
     <p class="page-subtitle break-all">{{ shown_name }}</p>
   </div>
@@ -47,7 +47,7 @@
       {% if urls.cancel %}
       <button type="submit" form="cancelRestoreForm" class="btn btn-secondary">{{ _('Cancel') }}</button>
       {% else %}
-      <a href="/admin/backups?user={{ user|urlencode }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
+      <a href="{{ app_url('/admin/backups?user=' ~ (user|urlencode)) }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
       {% endif %}
     </div>
   </form>

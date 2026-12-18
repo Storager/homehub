@@ -49,15 +49,22 @@
         .prefers-sidebar-collapsed .sidebar .sidebar-brand{ justify-content: center; padding-left: 0; padding-right: 0; }
     }
     </style>
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="{{ app_url('/manifest.webmanifest') }}">
     <meta name="theme-color" content="{{ config.theme.primary_color }}">
+    <script>
+        window.HOMEHUB_BASE = {{ request.script_root|tojson }};
+        window.homehubUrl = function(path){
+            path = String(path || '');
+            return window.HOMEHUB_BASE + (path.charAt(0) === '/' ? path : '/' + path);
+        };
+    </script>
     <!-- App icons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ app_url('/static/icons/icon-192.png') }}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ app_url('/static/icons/icon-512.png') }}">
     <!-- iOS PWA hints -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="{{ app_url('/static/icons/icon-192.png') }}">
     <script>window.I18N = {{ i18n_js | tojson }};</script>
     <script src="{{ asset_url('js/base/i18n.js') }}"></script>
     <script src="{{ asset_url('js/base/ui.js') }}"></script>
@@ -96,7 +103,7 @@
                 if (admin.needsPassword(match)){ admin.pendingUser = match; return; }
                 if (admin.unlocked && !admin.isAdminName(match)){
                     admin.unlocked = false;
-                    fetch('/admin/lock', { method: 'POST' }).catch(function(){});
+                    fetch(homehubUrl('/admin/lock'), { method: 'POST' }).catch(function(){});
                 }
                 localStorage.setItem('username', match);
             })();
@@ -174,14 +181,14 @@
             ] %}
             <nav class="flex-1 p-3 overflow-y-auto" id="sidebarNav">
                 {% for href, icon, label, enabled in nav_links if enabled %}
-                <a href="{{ href }}" class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center"></i><span class="nav-label">{{ label }}</span></a>
+                <a href="{{ app_url(href) }}" class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center"></i><span class="nav-label">{{ label }}</span></a>
                 {% endfor %}
                 {# Shown only while the admin is the selected user (app.js, like the Welcome page's Admin tools card).
                    Navigation only: the pages check the admin themselves. app.js adds ?user= to the links. #}
                 <div id="sidebarAdmin" class="admin-only sidebar-admin" style="display:none" role="group" aria-labelledby="sidebarAdminLabel">
                     <p id="sidebarAdminLabel" class="nav-label sidebar-admin-label">{{ _('Admin') }}</p>
                     {% for href, icon, label in [('/admin/backups', 'fa-box-archive', _('Backups')), ('/admin/api', 'fa-key', _('API access'))] %}
-                    <a href="{{ href }}" data-user-link class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center" aria-hidden="true"></i><span class="nav-label">{{ label }}</span></a>
+                    <a href="{{ app_url(href) }}" data-user-link class="flex items-center gap-3 py-2 px-3 sidebar-link" title="{{ label }}"><i class="fa-solid {{ icon }} w-5 text-center" aria-hidden="true"></i><span class="nav-label">{{ label }}</span></a>
                     {% endfor %}
                 </div>
             </nav>
@@ -204,7 +211,7 @@
                                 <i class="fa-solid fa-chevron-down user-chip-caret" aria-hidden="true"></i>
                             </div>
                             {% if is_authed %}
-                            <a href="/logout" class="btn btn-ghost btn-icon sm:w-auto sm:px-3" aria-label="{{ _('Log out') }}" title="{{ _('Log out') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span class="hidden sm:inline">{{ _('Logout') }}</span></a>
+                            <a href="{{ app_url('/logout') }}" class="btn btn-ghost btn-icon sm:w-auto sm:px-3" aria-label="{{ _('Log out') }}" title="{{ _('Log out') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span class="hidden sm:inline">{{ _('Logout') }}</span></a>
                             {% endif %}
                         </div>
                         {% endif %}

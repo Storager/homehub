@@ -94,7 +94,7 @@ def _render(new_secret=None, new_name=None, form=None, error=None, status=200):
         tokens_list=[_summary(t, config) for t in tokens.all_tokens()],
         new_secret=new_secret,
         new_name=new_name,
-        base_url=request.host_url.rstrip('/'),
+        base_url=request.url_root.rstrip('/'),
         form=form or {},
         error=error,
         guide_url=API_GUIDE_URL,

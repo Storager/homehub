@@ -29,3 +29,13 @@
 - name: Select the Tailwind binary for this architecture
   ansible.builtin.set_fact:
     homehub_tailwind_arch: "{{ 'x64' if ansible_architecture == 'x86_64' else 'arm64' }}"
+
+- name: Check the URL prefix format
+  ansible.builtin.assert:
+    that:
+      - homehub_base_path is match('^(/[A-Za-z0-9._~-]+)+$')
+    fail_msg: >-
+      homehub_base_path must be empty or a URL path such as /homehub
+      (leading slash, no trailing slash, spaces or query).
+    quiet: true
+  when: homehub_base_path | length > 0

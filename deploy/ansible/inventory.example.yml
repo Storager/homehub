@@ -29,6 +29,8 @@ all:
         # Pin a tag for reproducible deploys; a branch follows new commits.
         homehub_version: PI-branch
         homehub_server_name: "_"
+        # Optional subpath, for example "/homehub" (also served by the generated Nginx site).
+        # homehub_base_path: /homehub
         # homehub_language: ru
         # homehub_timezone: Europe/Berlin
         # homehub_client_max_body_size: 1024m

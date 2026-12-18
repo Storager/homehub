@@ -120,6 +120,9 @@ feature_toggles:
 # network can open HomeHub.
 password: ""
 
+# URL path prefix when served through a reverse proxy under a subpath (see below).
+base_path: ""
+
 # Largest upload (Shared Cloud, PDFs) in MB. 0 removes the limit. Default: 1024.
 max_upload_mb: 1024
 
@@ -216,6 +219,35 @@ docker compose up -d
 That's it! Open your browser and head to [http://localhost:5000](http://localhost:5000)
 
 `docker logs homehub` shows errors and HomeHub's own messages. To also log every request, add `- GUNICORN_CMD_ARGS=--access-logfile -` under `environment:` in `compose.yml` and run `docker compose up -d`.
+
+## Serving under a URL prefix (optional)
+
+If a reverse proxy publishes HomeHub at a subpath such as `http://home.lan/homehub/` instead of the root, set the optional `base_path` in `config.yml` (empty keeps the root):
+
+```yaml
+base_path: "/homehub"
+```
+
+Configure the proxy to strip the prefix before forwarding. For nginx with HomeHub on `127.0.0.1:5000`:
+
+```nginx
+location = /homehub {
+    return 308 /homehub/;
+}
+location /homehub/ {
+    proxy_pass http://127.0.0.1:5000/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 1024m;
+}
+```
+
+The trailing `/` on both the `location` and `proxy_pass` lines matters: it strips `/homehub/` so the app receives its normal paths, while `base_path` puts the prefix back into every page link, redirect, asset, API address, short link and PWA manifest. If you use gunicorn's `/healthz` health check directly, it still answers at `/healthz`.
+
+With a prefix, HomeHub lives at `http://home.lan/homehub/`; the API and MCP are under `http://home.lan/homehub/api/v1/`, and the calendar feed link is `http://home.lan/homehub/calendar.ics?token=<token>`. After changing `base_path`, reload the page (and reopen an installed home-screen app, which may keep the old start URL).
 
 ## Admin password (optional)
 

@@ -17,6 +17,8 @@ The API is off until you create a token. Each token says which tools it can use,
 
 The examples use `http://homehub.local:5000`. Use the address your devices use to open HomeHub, and replace `hh_...` with your token.
 
+If HomeHub is served under an optional `base_path` (for example `/homehub`), add that prefix to every API address here: `http://homehub.local/homehub/api/v1/`. The MCP endpoint becomes `/homehub/api/v1/mcp`.
+
 **Set your timezone first.** "Today" (the default day for reminders and expenses, and the check that refuses future expense days) is the server's today. The default `compose.yml` runs HomeHub in UTC, so if you live elsewhere set `TZ` there (for example `TZ=Asia/Kolkata`, see [Timezone](../README.md#timezone-optional)). Otherwise "today" can be the wrong day early in the morning or late at night.
 
 ## Tokens

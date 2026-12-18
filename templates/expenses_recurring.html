@@ -79,7 +79,7 @@
 <div class="max-w-4xl mx-auto space-y-6">
   <div class="flex items-center justify-between mb-6">
     <div class="flex items-center gap-4">
-      <a href="/expenses" class="btn btn-ghost btn-sm" style="color: var(--primary-text);">
+      <a href="{{ app_url('/expenses') }}" class="btn btn-ghost btn-sm" style="color: var(--primary-text);">
         <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ _('Back to Calendar') }}
       </a>
       <h1 class="page-title">{{ _('Recurring Expense Rules') }}</h1>
@@ -131,7 +131,7 @@
               </summary>
 
               <!-- Edit Form -->
-              <form method="POST" action="/expenses/recurring/edit/{{ r.id }}" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-4 border-t recurring-edit-form" data-creator="{{ r.creator }}">
+              <form method="POST" action="{{ app_url('/expenses/recurring/edit/' ~ (r.id)) }}" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-4 border-t recurring-edit-form" data-creator="{{ r.creator }}">
                 <input type="hidden" name="user" value="">
                 <div class="md:col-span-3 p-3 rounded border bg-amber-50 text-amber-800 text-xs">
                   {{ _('Editing a recurring rule can affect generated entries. Choose a strategy to avoid accidental history loss.') }}
@@ -206,7 +206,7 @@
               </form>
 
               <!-- Delete Form -->
-              <form method="POST" action="/expenses/recurring/delete/{{ r.id }}" class="mt-3 pt-3 border-t flex items-center gap-3 delete-form recurring-delete-form" data-creator="{{ r.creator }}">
+              <form method="POST" action="{{ app_url('/expenses/recurring/delete/' ~ (r.id)) }}" class="mt-3 pt-3 border-t flex items-center gap-3 delete-form recurring-delete-form" data-creator="{{ r.creator }}">
                 <input type="hidden" name="user">
                 <label class="text-sm text-gray-600 inline-flex items-center gap-2">
                   <input type="checkbox" name="delete_entries" value="1" class="rounded"> {{ _('Delete generated entries (unchecked = keep history)') }}
@@ -227,7 +227,7 @@
         <!-- Add New Rule Form -->
         <div class="border rounded p-6 bg-blue-50 mt-6">
           <h3 class="text-lg font-semibold mb-4">{{ _('Add New Rule') }}</h3>
-          <form id="recurring-form" method="POST" action="/expenses" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <form id="recurring-form" method="POST" action="{{ app_url('/expenses') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <input type="hidden" name="form_type" value="recurring">
             <input type="text" name="title" class="md:col-span-4 p-2 border rounded" placeholder="{{ _('Title (e.g., Milk)') }}" required>
             <div class="md:col-span-4">
@@ -266,7 +266,7 @@
       <div class="space-y-6">
         <h2 class="text-xl font-semibold">{{ _('Expense Settings') }}</h2>
         
-        <form method="POST" action="/expenses/settings" class="space-y-4 max-w-md">
+        <form method="POST" action="{{ app_url('/expenses/settings') }}" class="space-y-4 max-w-md">
           <input type="hidden" name="user" id="settings-user">
           
           <div>
@@ -294,7 +294,7 @@
         <h2 class="text-xl font-semibold pt-4">{{ _('Monthly budgets') }}</h2>
         <p class="text-sm text-gray-500 max-w-md">{{ _('Spending limits for the household, the same every month. Leave a box empty for no budget. The expenses page shows how much of each is used, amber from 80% and red once it is passed.') }}</p>
         {% set budget_categories = (expense_settings.categories or []) + (budgets.keys()|reject('equalto', '')|reject('in', expense_settings.categories or [])|list) %}
-        <form method="POST" action="/expenses/budgets" class="space-y-3 max-w-md" id="budgets-form">
+        <form method="POST" action="{{ app_url('/expenses/budgets') }}" class="space-y-3 max-w-md" id="budgets-form">
           <input type="hidden" name="user" value="">
           <div class="grid grid-cols-2 gap-3 items-center">
             <label for="budget-overall" class="text-sm font-semibold text-gray-600">{{ _('Overall') }}</label>

@@ -145,7 +145,7 @@ document.addEventListener('user-switched', applyShoppingUserContext);
             FormTags.harvestPendingInto(T, tagInput, tags);
             const payload = { item: itemInput.value.trim(), tags: tags, user: (localStorage.getItem('username') || '') };
             try{
-                const res = await fetch(`/api/shopping/${currentId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+                const res = await fetch(window.homehubUrl(`/api/shopping/${currentId}`), { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
                 const data = await res.json();
                 if(data.ok){
                     const li = document.querySelector(`#shoppingList li[data-id="${currentId}"]`);
@@ -198,7 +198,7 @@ document.addEventListener('user-switched', applyShoppingUserContext);
                 e.stopPropagation();
                 // Hide locally and ask server to drop one history row for this suggestion (best effort)
                 const h=getHidden(); h.add(s); setHidden(h);
-                try{ await fetch('/api/shopping/history', { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({item: s}) }); }catch(e){}
+                try{ await fetch(window.homehubUrl('/api/shopping/history'), { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({item: s}) }); }catch(e){}
                 render();
             });
             row.addEventListener('click', ()=>{ input.value = s; box.classList.add('hidden'); input.focus(); });

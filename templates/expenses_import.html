@@ -10,13 +10,13 @@
 } %}
 <div class="max-w-screen-xl mx-auto space-y-6">
   <div>
-    <a href="/expenses" class="btn btn-ghost btn-sm" style="color: var(--primary-text);"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ _('Back to expenses') }}</a>
+    <a href="{{ app_url('/expenses') }}" class="btn btn-ghost btn-sm" style="color: var(--primary-text);"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ _('Back to expenses') }}</a>
     <h1 class="page-title mt-2">{{ _('Import expenses') }}</h1>
     <p class="page-subtitle">{{ _('Add expenses from a CSV file: one exported from HomeHub, or a bank or UPI statement. You see every row before anything is saved.') }}</p>
   </div>
 
   {% if step == 'upload' %}
-  <form method="POST" action="/expenses/import" enctype="multipart/form-data" class="card p-4 space-y-3">
+  <form method="POST" action="{{ app_url('/expenses/import') }}" enctype="multipart/form-data" class="card p-4 space-y-3">
     <label for="import-file" class="text-sm text-gray-600">{{ _('CSV file') }}</label>
     <input type="file" id="import-file" name="file" accept=".csv,text/csv" required class="block">
     <p class="text-xs text-gray-500">{{ _('The first row should name the columns. Rows need at least a date, a title and an amount; you can match the columns on the next step.') }}</p>
@@ -25,7 +25,7 @@
   {% else %}
 
   <!-- Column mapping and options; changing them re-reads the file -->
-  <form method="GET" action="/expenses/import" class="card p-4 space-y-4" id="import-options">
+  <form method="GET" action="{{ app_url('/expenses/import') }}" class="card p-4 space-y-4" id="import-options">
     <input type="hidden" name="mapped" value="1">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="section-title">{{ _('Columns in %(name)s', name=file_name) }}</h2>
@@ -65,7 +65,7 @@
   </form>
 
   <!-- Rows -->
-  <form method="POST" action="/expenses/import/confirm" class="card p-4 space-y-3" id="import-confirm">
+  <form method="POST" action="{{ app_url('/expenses/import/confirm') }}" class="card p-4 space-y-3" id="import-confirm">
     <input type="hidden" name="mapped" value="1">
     {% for field in fields %}{% if mapping.get(field) is not none %}<input type="hidden" name="map_{{ field }}" value="{{ mapping[field] }}">{% endif %}{% endfor %}
     <input type="hidden" name="date_format" value="{{ date_format }}">
@@ -121,7 +121,7 @@
       <button type="submit" class="btn btn-primary" {% if missing %}disabled{% endif %}><i class="fas fa-file-import" aria-hidden="true"></i>{{ _('Import ticked rows') }}</button>
     </div>
   </form>
-  <form method="POST" action="/expenses/import/cancel" id="import-cancel"></form>
+  <form method="POST" action="{{ app_url('/expenses/import/cancel') }}" id="import-cancel"></form>
   {% endif %}
 </div>
 {% endblock %}

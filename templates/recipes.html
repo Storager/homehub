@@ -14,7 +14,7 @@
     </div>
     
     <!-- Add/Edit Form -->
-    <form method="POST" action="/recipes" class="mb-4 card p-4" id="recipeForm">
+    <form method="POST" action="{{ app_url('/recipes') }}" class="mb-4 card p-4" id="recipeForm">
         <input type="hidden" name="recipe_id" id="recipeId" value="{{ form_recipe_id if form_recipe_id is defined else '' }}">
         <input type="hidden" name="creator" id="creator">
         
@@ -53,7 +53,7 @@
         <div class="flex gap-2 mt-6">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>{{ _('Update Recipe') if form_recipe_id is defined else _('Add Recipe') }}</button>
             {% if form_recipe_id is defined %}
-            <a href="/recipes" class="btn btn-secondary">{{ _('Cancel') }}</a>
+            <a href="{{ app_url('/recipes') }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
             {% endif %}
         </div>
     </form>
@@ -115,10 +115,10 @@
                 </div>
                 {% endif %}
                 <div class="px-4 pb-4 flex gap-2">
-                    <a href="/recipes/edit/{{ recipe.id }}" class="btn btn-secondary btn-sm edit-btn" data-creator="{{ recipe.creator }}">
+                    <a href="{{ app_url('/recipes/edit/' ~ (recipe.id)) }}" class="btn btn-secondary btn-sm edit-btn" data-creator="{{ recipe.creator }}">
                         <i class="fa-solid fa-pen" aria-hidden="true"></i>{{ _('Edit') }}
                     </a>
-                    <form method="POST" action="/recipes/delete/{{ recipe.id }}" class="delete-form inline" data-creator="{{ recipe.creator }}" data-confirm="{{ _('Delete this recipe?') }}">
+                    <form method="POST" action="{{ app_url('/recipes/delete/' ~ (recipe.id)) }}" class="delete-form inline" data-creator="{{ recipe.creator }}" data-confirm="{{ _('Delete this recipe?') }}">
                         <input type="hidden" name="user">
                         <button type="submit" class="btn btn-danger btn-sm">
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>{{ _('Delete') }}

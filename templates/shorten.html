@@ -15,11 +15,11 @@
         {% for url in urls %}
         <li class="list-row flex-wrap">
             <div class="flex-1 min-w-0">
-                <a href="/s/{{ url.short_code }}" class="font-medium hover:underline" style="color: var(--primary-text);">{{ (request.host_url ~ 's/' ~ url.short_code) }}</a>
+                <a href="{{ app_url('/s/' ~ (url.short_code)) }}" class="font-medium hover:underline" style="color: var(--primary-text);">{{ url_for('main.redirect_short', short_code=url.short_code, _external=True) }}</a>
                 <div class="text-sm text-gray-500 truncate" title="{{ url.original_url }}">{{ url.original_url }}</div>
                 <div class="meta mt-0.5">{{ _('By %(name)s at %(time)s', name=url.creator, time=url.timestamp|localtime) }}</div>
             </div>
-            <form method="POST" action="/shorten/delete/{{ url.id }}" class="delete-form -my-1" data-creator="{{ url.creator }}" data-confirm="{{ _('Delete this short link?') }}">
+            <form method="POST" action="{{ app_url('/shorten/delete/' ~ (url.id)) }}" class="delete-form -my-1" data-creator="{{ url.creator }}" data-confirm="{{ _('Delete this short link?') }}">
                 <input type="hidden" name="user">
                 <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete short link') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
             </form>

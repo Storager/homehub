@@ -46,7 +46,7 @@
         {% for item in items %}
         {% set tags = (item.tags or '[]') %}
         <li class="list-row items-start" data-id="{{ item.id }}" data-tags="{{ tags }}" data-checked="{{ '1' if item.checked else '0' }}">
-            <form method="POST" action="/shopping/check/{{ item.id }}" class="pt-0.5">
+            <form method="POST" action="{{ app_url('/shopping/check/' ~ (item.id)) }}" class="pt-0.5">
                 <button type="submit" class="check-btn {{ 'is-checked' if item.checked else '' }}" aria-pressed="{{ 'true' if item.checked else 'false' }}" title="{{ _('Purchased · Undo') if item.checked else _('Mark Purchased') }}" aria-label="{{ _('Undo purchased: %(item)s', item=item.item) if item.checked else _('Mark purchased: %(item)s', item=item.item) }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
             </form>
             <div class="flex-1 min-w-0">
@@ -59,7 +59,7 @@
             </div>
             <div class="flex items-center gap-0.5 -my-1">
                 <button type="button" class="btn btn-ghost btn-icon edit-btn" data-id="{{ item.id }}" data-creator="{{ item.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit %(item)s', item=item.item) }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                <form method="POST" action="/shopping/delete/{{ item.id }}" class="delete-form" data-creator="{{ item.creator }}" data-confirm="{{ _('Delete this item?') }}">
+                <form method="POST" action="{{ app_url('/shopping/delete/' ~ (item.id)) }}" class="delete-form" data-creator="{{ item.creator }}" data-confirm="{{ _('Delete this item?') }}">
                     <input type="hidden" name="user">
                     <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=item.item) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                 </form>

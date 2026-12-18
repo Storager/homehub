@@ -53,6 +53,22 @@ def load_config():
 
 DEFAULT_MAX_UPLOAD_MB = 1024
 DEFAULT_MEDIA_FRAGMENT_DIR = '/dev/shm/homehub-media'
+_BASE_PATH_SEGMENT = re.compile(r'^[A-Za-z0-9._~-]+$')
+
+
+def normalize_base_path(value):
+    """A URL path prefix such as '/homehub', or '' for the root; None when invalid."""
+    if value is None:
+        return ''
+    text = str(value).strip().rstrip('/')
+    if not text:
+        return ''
+    if not text.startswith('/'):
+        text = '/' + text
+    parts = text.split('/')[1:]
+    if not parts or any(p in ('', '.', '..') or not _BASE_PATH_SEGMENT.match(p) for p in parts):
+        return None
+    return '/' + '/'.join(parts)
 
 
 def upload_limit_bytes(config):
@@ -301,6 +317,12 @@ def _parse_config():
     config.setdefault('family_members', [])
     # UI language; anything without a translation falls back to English
     config.setdefault('language', 'en')
+    # Optional path prefix when served behind a reverse proxy under a subpath
+    base_path = normalize_base_path(config.get('base_path', ''))
+    if base_path is None:
+        log.warning('Ignoring invalid base_path %r in config.yml: use a URL path such as "/homehub" without spaces, query or "..".', config.get('base_path'))
+        base_path = ''
+    config['base_path'] = base_path
     _apply_theme_defaults(config.setdefault('theme', {}))
     _apply_member_colours(config)
     # Weather widget defaults

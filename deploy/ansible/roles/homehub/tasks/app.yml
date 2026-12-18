@@ -187,3 +187,14 @@
     group: "{{ homehub_group }}"
     mode: "0640"
   when: homehub_language | default('') | length > 0
+
+- name: Set URL prefix in config.yml
+  ansible.builtin.lineinfile:
+    path: "{{ homehub_home }}/config.yml"
+    regexp: '^base_path:'
+    line: 'base_path: "{{ homehub_base_path }}"'
+    insertafter: '^language:'
+    owner: "{{ homehub_user }}"
+    group: "{{ homehub_group }}"
+    mode: "0640"
+  when: homehub_base_path | length > 0

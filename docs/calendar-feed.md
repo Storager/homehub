@@ -35,6 +35,8 @@ It's one-way: you add and change reminders in HomeHub. Nothing is sent to, or re
 
    Use the address your devices use to open HomeHub: an IP address, or a local name if your network has one. Open the link in a browser first; you should see calendar text. A wrong or missing token gets a plain "not found", as does every link while the feed is off.
 
+   If HomeHub runs under an optional `base_path` in `config.yml` (for example `/homehub`), include it in the link: `http://<your-homehub-address>/homehub/calendar.ics?token=<token>`.
+
 The link works with or without a site password, because calendar apps can't log in. The token is what protects it.
 
 ## Subscribe

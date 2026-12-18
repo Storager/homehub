@@ -13,7 +13,7 @@
 
 - name: Wait for HomeHub through Nginx
   ansible.builtin.uri:
-    url: "http://127.0.0.1:{{ homehub_nginx_port }}/healthz"
+    url: "http://127.0.0.1:{{ homehub_nginx_port }}{{ homehub_base_path }}/healthz"
     headers:
       Host: "{{ homehub_server_name }}"
     status_code: 200

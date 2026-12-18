@@ -24,7 +24,7 @@
             return globalToast(message, type || 'success', {
                 duration: (seconds || 20) * 1000,
                 action: { label: t('Undo'), onClick: function(){
-                    fetch('/undo/' + encodeURIComponent(token), { method: 'POST' })
+                    fetch(window.homehubUrl('/undo/' + encodeURIComponent(token)), { method: 'POST' })
                         .then(function(resp){ return resp.json().catch(function(){ return {}; }); })
                         .then(function(data){
                             if (data.ok) location.reload();
@@ -80,7 +80,7 @@
                 form.onsubmit = async function(ev){
                     ev.preventDefault();
                     try{
-                        const resp = await fetch('/admin/unlock', {
+                        const resp = await fetch(window.homehubUrl('/admin/unlock'), {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ password: input.value })
@@ -169,7 +169,7 @@
                     }
                     if (admin.unlocked && !admin.isAdminName(this.value)){
                         admin.unlocked = false;
-                        fetch('/admin/lock', { method: 'POST' }).catch(function(){});
+                        fetch(window.homehubUrl('/admin/lock'), { method: 'POST' }).catch(function(){});
                     }
                     localStorage.setItem('username', this.value);
                     renderWelcome();

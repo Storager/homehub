@@ -19,7 +19,7 @@
     <p class="text-sm">{{ _('This is the config.yml from the backup. HomeHub did not change your current config.yml. To bring back your custom settings, copy what you need from it into config.yml on the server and restart HomeHub.') }}</p>
     <p class="text-sm text-gray-500">{{ _('Passwords and keys are hidden below. The full file is saved as %(path)s.', path=config_from_backup_path) }}</p>
     <pre class="text-xs border rounded p-3 overflow-x-auto" style="max-height: 24rem;">{{ config_from_backup }}</pre>
-    <form method="POST" action="/admin/backups/config-from-backup/dismiss" data-confirm="{{ _('Delete the saved config from the backup?') }}">
+    <form method="POST" action="{{ app_url('/admin/backups/config-from-backup/dismiss') }}" data-confirm="{{ _('Delete the saved config from the backup?') }}">
       <input type="hidden" name="user" value="{{ user }}">
       <button type="submit" class="btn btn-secondary btn-sm">{{ _('Done, delete this copy') }}</button>
     </form>
@@ -27,7 +27,7 @@
   {% endif %}
 
   <!-- Running job -->
-  <div class="card p-4 {{ '' if job else 'hidden' }}" id="backupJob" data-running="{{ '1' if job else '' }}" data-status-url="/admin/backups/status?user={{ user|urlencode }}">
+  <div class="card p-4 {{ '' if job else 'hidden' }}" id="backupJob" data-running="{{ '1' if job else '' }}" data-status-url="{{ app_url('/admin/backups/status') }}?user={{ user|urlencode }}">
     <p class="font-semibold" id="backupJobTitle">
       {% if job and job.kind == 'restore' %}{{ _('Restoring backup…') }}{% else %}{{ _('Creating backup…') }}{% endif %}
     </p>
@@ -40,7 +40,7 @@
   <!-- Create -->
   <div class="card p-4 space-y-4">
     <h2 class="section-title"><i class="fa-solid fa-box-archive section-icon" aria-hidden="true"></i>{{ _('Create a backup') }}</h2>
-    <form method="POST" action="/admin/backups/create" id="createBackupForm" class="space-y-3">
+    <form method="POST" action="{{ app_url('/admin/backups/create') }}" id="createBackupForm" class="space-y-3">
       <input type="hidden" name="user" value="{{ user }}">
       <fieldset class="space-y-2">
         <legend class="text-sm text-gray-600 mb-1">{{ _('What to include') }}</legend>
@@ -93,12 +93,12 @@
           {% endif %}
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <a href="/admin/backups/download/{{ b.name }}?user={{ user|urlencode }}" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</a>
+          <a href="{{ app_url('/admin/backups/download/' ~ (b.name) ~ '?user=' ~ (user|urlencode)) }}" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Download') }}</a>
           {# Only a safety backup restores from here (it undoes a restore); other backups are restored by uploading them #}
           {% if b.kind == 'safety' and not b.error %}
-          <a href="/admin/backups/restore/{{ b.name }}?user={{ user|urlencode }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{ _('Restore') }}</a>
+          <a href="{{ app_url('/admin/backups/restore/' ~ (b.name) ~ '?user=' ~ (user|urlencode)) }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{ _('Restore') }}</a>
           {% endif %}
-          <form method="POST" action="/admin/backups/delete/{{ b.name }}" data-confirm="{{ _('Delete backup %(name)s?', name=b.name) }}">
+          <form method="POST" action="{{ app_url('/admin/backups/delete/' ~ (b.name)) }}" data-confirm="{{ _('Delete backup %(name)s?', name=b.name) }}">
             <input type="hidden" name="user" value="{{ user }}">
             <button type="submit" class="btn btn-ghost btn-danger-text btn-sm">{{ _('Delete') }}</button>
           </form>
@@ -115,7 +115,7 @@
   <div class="card p-4 space-y-3">
     <h2 class="section-title"><i class="fa-solid fa-rotate-left section-icon" aria-hidden="true"></i>{{ _('Restore from a backup file') }}</h2>
     <p class="text-sm text-gray-500">{{ _('Choose a HomeHub backup zip. Next you pick what to restore. The file is only kept on the server until the restore is done or cancelled.') }}</p>
-    <form method="POST" action="/admin/backups/upload" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+    <form method="POST" action="{{ app_url('/admin/backups/upload') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
       <input type="hidden" name="user" value="{{ user }}">
       <input type="file" name="backup" accept=".zip,application/zip" required aria-label="{{ _('Backup zip') }}">
       <button type="submit" class="btn btn-secondary btn-sm" {% if job %}disabled{% endif %}><i class="fa-solid fa-upload" aria-hidden="true"></i>{{ _('Continue') }}</button>

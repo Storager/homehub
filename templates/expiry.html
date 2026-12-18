@@ -41,7 +41,7 @@
                     <span class="opacity-80">· {{ _('Expired') if days_left < 0 else ngettext('%(num)s day left', '%(num)s days left', days_left) }}</span>
                 {% endif %}
             </span>
-            <form method="POST" action="/expiry/delete/{{ item.id }}" class="delete-form -my-1" data-creator="{{ item.creator }}" data-confirm="{{ _('Delete this item?') }}">
+            <form method="POST" action="{{ app_url('/expiry/delete/' ~ (item.id)) }}" class="delete-form -my-1" data-creator="{{ item.creator }}" data-confirm="{{ _('Delete this item?') }}">
                 <input type="hidden" name="user">
                 <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete %(item)s', item=item.name) }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
             </form>

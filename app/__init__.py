@@ -1,4 +1,4 @@
-from flask import Flask, session
+from flask import Flask, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from .config import load_config, upload_limit_bytes
 import logging
@@ -149,14 +149,18 @@ def create_app(test_config: dict | None = None):
         from urllib.parse import urlsplit
         ref = urlsplit(request.referrer or '')
         if ref.netloc and ref.netloc != request.host:
-            return redirect('/')
+            return redirect(url_for('main.index'))
         # The target is one of the app's own pages (a plain GET route), never text taken from the Referer,
         # so tricks like "/\evil.example" cannot lead off the site. The query string is not kept;
         # the upload pages (/upload, /pdfs) do not use one.
-        back = '/'
+        ref_path = ref.path
+        prefix = request.script_root or ''
+        if prefix and (ref_path == prefix or ref_path.startswith(prefix + '/')):
+            ref_path = ref_path[len(prefix):] or '/'
+        back = url_for('main.index')
         for rule in app.url_map.iter_rules():
-            if not rule.arguments and 'GET' in (rule.methods or ()) and rule.rule == ref.path:
-                back = rule.rule
+            if not rule.arguments and 'GET' in (rule.methods or ()) and rule.rule == ref_path:
+                back = url_for(rule.endpoint)
                 break
         return redirect(back)
 
@@ -237,6 +241,15 @@ def create_app(test_config: dict | None = None):
         click.echo('Restore complete. Restart HomeHub now so it picks up the restored data, '
                    'for example: docker compose restart homehub')
     
+    @app.template_global('app_url')
+    def app_url(path='/'):
+        """An app URL with the configured base_path (SCRIPT_NAME) in front."""
+        from flask import request
+        path = str(path or '/')
+        if not path.startswith('/'):
+            path = '/' + path
+        return (request.script_root or '') + path
+
     # Static URLs carry the file's mtime so the service worker and browsers fetch fresh copies after an update
     @app.template_global('asset_url')
     def asset_url(filename):
@@ -265,5 +278,8 @@ def create_app(test_config: dict | None = None):
             return json.loads(s) if s else []
         except (ValueError, TypeError):
             return []
+
+    from .prefix import BasePathMiddleware
+    app.wsgi_app = BasePathMiddleware(app.wsgi_app)
 
     return app

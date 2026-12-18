@@ -28,7 +28,7 @@
             </div>
             <div class="flex items-center gap-0.5 -my-1">
                 <button type="button" class="btn btn-ghost btn-icon edit-btn" data-id="{{ note.id }}" data-content="{{ note.content|e }}" data-creator="{{ note.creator }}" title="{{ _('Edit') }}" aria-label="{{ _('Edit note') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                <form method="POST" action="/notes/delete/{{ note.id }}" class="delete-form" data-creator="{{ note.creator }}" data-confirm="{{ _('Delete this note?') }}">
+                <form method="POST" action="{{ app_url('/notes/delete/' ~ (note.id)) }}" class="delete-form" data-creator="{{ note.creator }}" data-confirm="{{ _('Delete this note?') }}">
                     <input type="hidden" name="user">
                     <button type="submit" class="btn btn-ghost btn-icon btn-danger-text" title="{{ _('Delete') }}" aria-label="{{ _('Delete note') }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                 </form>

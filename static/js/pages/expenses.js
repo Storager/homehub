@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const url = new URL(window.location.href);
     const sel = url.searchParams.get('sel');
     if ((url.searchParams.get('open') || '') === 'recurring') {
-      window.location.assign('/expenses/recurring');
+      window.location.assign(window.homehubUrl('/expenses/recurring'));
       return;
     }
     if (sel) selectedDate = new Date(sel);
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function renderMonthlySidebar(){
     // Export the month on screen
     const exportMonth = `${Number(year) || new Date().getFullYear()}-${String(Number(month) || 1).padStart(2, '0')}`;
-    document.getElementById('export-csv-link').href = '/expenses/export.csv?month=' + encodeURIComponent(exportMonth);
+    document.getElementById('export-csv-link').href = window.homehubUrl('/expenses/export.csv?month=' + encodeURIComponent(exportMonth));
     // Collect all entries from every date, sorted by date ascending
     const allEntries = [];
     Object.keys(byDate).sort().forEach(ds=>{
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const splitLine = (!e.is_settlement && e.split_with && e.split_with.length)
         ? `<div class="text-xs text-gray-500">${th('Split:')} ${e.split_with.map(n=>`${escapeHtml(n)} ${fmt((e.shares||{})[n])}`).join(', ')}</div>` : '';
       const skipForm = e.recurring_id != null ? `
-            <form method="POST" action="/expenses/skip/${e.id}" class="inline skip-form">
+            <form method="POST" action="${window.homehubUrl('/expenses/skip/' + e.id)}" class="inline skip-form">
               <input type="hidden" name="user" value="${escapeHtml(currentUser())}">
               <button type="submit" class="text-gray-700 hover:underline">${e.skipped ? th('Restore') : th('Skip day')}</button>
             </form>` : '';
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="text-xs mt-1 space-x-2 ${allowed? '' : 'hidden'}">
             ${e.skipped || e.is_settlement ? '' : `<button class="text-blue-600 hover:underline edit-expense" data-id="${e.id}" data-date="${ds}">${th('Edit')}</button>`}
             ${skipForm}
-            <form method="POST" action="/expenses/delete/${e.id}" class="inline delete-form" data-creator="${escapeHtml(e.owner||e.payer||'')}" data-confirm="${th('Delete this expense?')}">
+            <form method="POST" action="${window.homehubUrl('/expenses/delete/' + e.id)}" class="inline delete-form" data-creator="${escapeHtml(e.owner||e.payer||'')}" data-confirm="${th('Delete this expense?')}">
               <input type="hidden" name="user" value="${escapeHtml(currentUser())}">
               <button type="submit" class="text-red-600 hover:underline">${th('Delete')}</button>
             </form>
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function(){
       return `
       <div class="flex items-center justify-between p-2 border border-dashed rounded mb-2 text-gray-500">
         <div class="text-sm">${escapeHtml(m.title)} <span class="text-xs">${th('(removed)')}</span></div>
-        <form method="POST" action="/expenses/recurring/${m.rule_id}/restore" class="inline restore-form ${allowed ? '' : 'hidden'}">
+        <form method="POST" action="${window.homehubUrl('/expenses/recurring/' + m.rule_id + '/restore')}" class="inline restore-form ${allowed ? '' : 'hidden'}">
           <input type="hidden" name="user" value="${escapeHtml(currentUser())}">
           <input type="hidden" name="date" value="${ds}">
           <button type="submit" class="text-xs text-blue-600 hover:underline">${th('Add back')}</button>
@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!(amount > 0)) return;
     const sel = selectedDate ? isoLocalFromDate(selectedDate) : '';
     const f = document.getElementById('settle-form');
-    f.action = `/expenses/settle?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`;
+    f.action = window.homehubUrl(`/expenses/settle?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`);
     document.getElementById('settle-user').value = currentUser();
     document.getElementById('settle-from').value = s.from;
     document.getElementById('settle-to').value = s.to;
@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('expense-amount').addEventListener('input', ()=>{ if (split) split.refresh(); });
 
   async function fetchMonth(y, m){
-    const res = await fetch(`/api/expenses/month?year=${y}&month=${m}`);
+    const res = await fetch(window.homehubUrl(`/api/expenses/month?year=${y}&month=${m}`));
     const data = await res.json();
     year = data.year; month = data.month; byDate = data.by_date || {}; summary = data.summary || summary; settings = data.settings || settings;
     missingRecurring = data.missing_recurring || {}; balances = data.balances || balances; budgets = data.budgets || [];
@@ -418,7 +418,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const form = document.getElementById('expense-form');
   // preserve current view in action
   const sel = selectedDate ? isoLocalFromDate(selectedDate) : '';
-  form.action = `/expenses?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`;
+  form.action = window.homehubUrl(`/expenses?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`);
       document.getElementById('expense-user').value = currentUser();
       document.getElementById('expense-date').value = ds;
       document.getElementById('expense-title').value = '';
@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const form = document.getElementById('expense-form');
   // preserve current view in action
   const sel = selectedDate ? isoLocalFromDate(selectedDate) : ds;
-  form.action = `/expenses/edit/${id}?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`;
+  form.action = window.homehubUrl(`/expenses/edit/${id}?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`);
       document.getElementById('expense-user').value = currentUser();
       document.getElementById('expense-date').value = ds;
       document.getElementById('expense-title').value = entry.title || '';
@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!(await confirmDialog({ message: tn('Delete {count} selected entry?', 'Delete {count} selected entries?', count), confirmText: t('Delete'), danger: true }))) return;
     // Attach query params to preserve view
   const sel = selectedDate ? isoLocalFromDate(selectedDate) : '';
-    bulkForm.action = `/expenses/bulk-delete?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`;
+    bulkForm.action = window.homehubUrl(`/expenses/bulk-delete?y=${year}&m=${month}&sel=${encodeURIComponent(sel)}`);
     bulkForm.submit();
   });
 

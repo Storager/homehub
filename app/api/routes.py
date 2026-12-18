@@ -97,7 +97,7 @@ def _unknown_field(key: str) -> str:
 def openapi_json():
     from .openapi import build_openapi
     token = core.current_token()
-    server = request.host_url.rstrip('/') + core.API_PREFIX
+    server = request.url_root.rstrip('/') + core.API_PREFIX
     return json_response(build_openapi(visible_operations(token), server_url=server))
 
 

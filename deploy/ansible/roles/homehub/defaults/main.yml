@@ -69,6 +69,8 @@ homehub_language: "ru"
 
 # Nginx.
 homehub_manage_nginx: true
+# Optional URL prefix, for example "/homehub"; empty serves at the root.
+homehub_base_path: ""
 homehub_server_name: "_"
 homehub_nginx_port: 80
 homehub_client_max_body_size: "1024m"

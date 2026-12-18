@@ -431,6 +431,13 @@ Nginx logs are in `/var/log/nginx/access.log` and `/var/log/nginx/error.log`; se
 logs remain in `journalctl -u homehub`. Nginx does not add HTTPS, so keep this on your
 trusted LAN.
 
+To serve HomeHub at `http://<pi-ip>/homehub/` instead of the root, set
+`homehub_base_path: /homehub` in `inventory.yml` (or in the role's variables) and run the
+playbook again. The generated Nginx site then serves only `/homehub/` and redirects
+`/homehub` to `/homehub/`; the role writes the matching `base_path` into `config.yml`.
+Without Ansible, set `base_path: "/homehub"` in `config.yml` and use the nginx prefix
+configuration in the main README; keep the trailing `/` on `location` and `proxy_pass`.
+
 ---
 
 ## 11. Set the admin password (optional)
@@ -787,6 +794,7 @@ defaults to `homehub_user`; set it if the account's primary group has a differen
 | `homehub_server_name` | `_` | Nginx `server_name` |
 | `homehub_nginx_port` | `80` | Nginx listen port |
 | `homehub_manage_nginx` | `true` | write the site, remove the default site, reload Nginx |
+| `homehub_base_path` | empty | optional URL prefix such as `/homehub` for Nginx and `config.yml` |
 | `homehub_client_max_body_size` | `1024m` | Nginx upload limit; keep it at least `max_upload_mb` |
 | `homehub_fix_debian11_apt` | `true` on Debian 11 | rewrite apt sources to Yandex + archive |
 | `homehub_tailwind_version` | `v3.4.19` | standalone Tailwind version |

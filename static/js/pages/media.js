@@ -39,7 +39,7 @@ document.querySelectorAll('.rename-btn').forEach(btn => {
 (function(){
     function poll(item){
         const id = item.getAttribute('data-id');
-        fetch(`/media/status/${id}`).then(r=>r.json()).then(d=>{
+        fetch(window.homehubUrl('/media/status/' + id)).then(r=>r.json()).then(d=>{
             if (d.status === 'pending'){
                 const p = item.querySelector('.progress-line');
                 const chip = item.querySelector('.status-chip');
@@ -58,10 +58,10 @@ document.querySelectorAll('.rename-btn').forEach(btn => {
                 const chip = item.querySelector('.status-chip');
                 if (chip){ 
                     chip.outerHTML = `
-                        <a href="/media/preview/${d.filepath}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="${th('Preview {name} in new tab', { name: d.filepath })}">
+                        <a href="${window.homehubUrl('/media/preview/' + d.filepath)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" aria-label="${th('Preview {name} in new tab', { name: d.filepath })}">
                             <i class="fa-solid fa-eye" aria-hidden="true"></i> ${th('Preview')}
                         </a>
-                        <a href="/media/${d.filepath}" class="btn btn-secondary btn-sm">
+                        <a href="${window.homehubUrl('/media/' + d.filepath)}" class="btn btn-secondary btn-sm">
                             <i class="fa-solid fa-download" aria-hidden="true"></i> ${th('Download')}
                         </a>
                     `; 
