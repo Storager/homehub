@@ -18,6 +18,29 @@
       Move it out of the way or set homehub_home to another path.
     quiet: true
 
+- name: Reset tracked files before switching version
+  ansible.builtin.command:
+    cmd: git reset --hard
+    chdir: "{{ homehub_home }}"
+  become: true
+  become_user: "{{ homehub_user }}"
+  environment:
+    HOME: "{{ homehub_user_home }}"
+  when: homehub_git_dir.stat.exists
+  changed_when: false
+
+- name: Remove untracked translation catalogs before switching version
+  ansible.builtin.command:
+    cmd: git clean -fd -- translations
+    chdir: "{{ homehub_home }}"
+  become: true
+  become_user: "{{ homehub_user }}"
+  environment:
+    HOME: "{{ homehub_user_home }}"
+  when: homehub_git_dir.stat.exists
+  register: homehub_clean_translations
+  changed_when: homehub_clean_translations.stdout | length > 0
+
 - name: Check out HomeHub
   ansible.builtin.git:
     repo: "{{ homehub_repo }}"
