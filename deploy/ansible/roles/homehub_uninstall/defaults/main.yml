@@ -10,6 +10,7 @@ homehub_nginx_site: homehub
 homehub_nginx_available: "/etc/nginx/sites-available/{{ homehub_nginx_site }}"
 homehub_nginx_enabled: "/etc/nginx/sites-enabled/{{ homehub_nginx_site }}"
 homehub_swapfile: /swapfile
+homehub_media_cifs_mountpoint: "{{ homehub_home }}/media"
 homehub_uninstall_stop_service: true
 homehub_uninstall_remove_service: true
 homehub_uninstall_remove_nginx: true
@@ -21,3 +22,4 @@ homehub_uninstall_remove_group: false
 homehub_uninstall_remove_packages: false
 homehub_uninstall_packages: []
 homehub_uninstall_remove_swap: false
+homehub_uninstall_remove_media_cifs: false

@@ -14,6 +14,10 @@
 - import_tasks: app.yml
   tags: app
 
+- import_tasks: media_cifs.yml
+  when: homehub_media_cifs_enabled | bool
+  tags: media_cifs
+
 - import_tasks: build.yml
   tags: build
 

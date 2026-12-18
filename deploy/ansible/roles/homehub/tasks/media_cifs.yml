@@ -1,0 +1,91 @@
+---
+- name: Require a CIFS share when the media CIFS mount is enabled
+  ansible.builtin.assert:
+    that:
+      - homehub_media_cifs_share | length > 0
+    fail_msg: Set homehub_media_cifs_share when homehub_media_cifs_enabled is true.
+    quiet: true
+
+- name: Check whether the media CIFS share is already mounted
+  ansible.builtin.command:
+    argv:
+      - mountpoint
+      - -q
+      - "{{ homehub_media_cifs_mountpoint }}"
+  register: homehub_media_cifs_mounted
+  changed_when: false
+  failed_when: false
+
+- name: Load the CIFS kernel module
+  ansible.builtin.command:
+    cmd: modprobe cifs
+  changed_when: false
+
+- name: Create the media CIFS mountpoint
+  ansible.builtin.file:
+    path: "{{ homehub_media_cifs_mountpoint }}"
+    state: directory
+    owner: "{{ homehub_user }}"
+    group: "{{ homehub_group }}"
+    mode: "0755"
+  when: homehub_media_cifs_mounted.rc != 0
+
+- name: Record the media CIFS mount in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*\S+\s+{{ homehub_media_cifs_mountpoint | regex_escape }}\s+cifs\s'
+    line: "{{ homehub_media_cifs_share }} {{ homehub_media_cifs_mountpoint }} cifs {{ homehub_media_cifs_options }} 0 0"
+    state: present
+    backup: true
+  register: homehub_media_cifs_fstab
+
+- name: Reload systemd for the media CIFS mount
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: homehub_media_cifs_fstab is changed
+
+- name: Mount the media CIFS share
+  ansible.builtin.command:
+    argv:
+      - mount
+      - "{{ homehub_media_cifs_mountpoint }}"
+  when: homehub_media_cifs_mounted.rc != 0
+  changed_when: true
+
+- name: Read the filesystem type at the media mountpoint
+  ansible.builtin.command:
+    argv:
+      - findmnt
+      - -n
+      - -o
+      - FSTYPE
+      - --target
+      - "{{ homehub_media_cifs_mountpoint }}"
+  register: homehub_media_cifs_fstype
+  changed_when: false
+
+- name: Require the media mountpoint to be CIFS
+  ansible.builtin.assert:
+    that:
+      - homehub_media_cifs_fstype.stdout | trim == 'cifs'
+    fail_msg: "{{ homehub_media_cifs_mountpoint }} is not mounted from CIFS; refusing to continue."
+    quiet: true
+
+- name: Check that the media CIFS mount is writable
+  block:
+    - name: Create a temporary write probe
+      ansible.builtin.tempfile:
+        state: file
+        path: "{{ homehub_media_cifs_mountpoint }}"
+        prefix: .homehub-write-test-
+      become: true
+      become_user: "{{ homehub_user }}"
+      register: homehub_media_cifs_probe
+  always:
+    - name: Remove the temporary write probe
+      ansible.builtin.file:
+        path: "{{ homehub_media_cifs_probe.path }}"
+        state: absent
+      become: true
+      become_user: "{{ homehub_user }}"
+      when: homehub_media_cifs_probe.path is defined

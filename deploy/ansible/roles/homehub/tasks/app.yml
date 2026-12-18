@@ -154,11 +154,7 @@
     owner: "{{ homehub_user }}"
     group: "{{ homehub_group }}"
     mode: "0755"
-  loop:
-    - data
-    - uploads
-    - media
-    - pdfs
+  loop: "{{ ['data', 'uploads', 'pdfs'] if (homehub_media_cifs_enabled | bool) else ['data', 'uploads', 'media', 'pdfs'] }}"
 
 - name: Create config.yml
   ansible.builtin.copy:
