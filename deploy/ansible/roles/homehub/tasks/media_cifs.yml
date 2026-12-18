@@ -81,6 +81,7 @@
       become: true
       become_user: "{{ homehub_user }}"
       register: homehub_media_cifs_probe
+      changed_when: false
   always:
     - name: Remove the temporary write probe
       ansible.builtin.file:
@@ -88,4 +89,5 @@
         state: absent
       become: true
       become_user: "{{ homehub_user }}"
+      changed_when: false
       when: homehub_media_cifs_probe.path is defined
